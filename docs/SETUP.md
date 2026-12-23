@@ -20,7 +20,7 @@ cd ../..
 npm run dev -w web
 ```
 
-**Existing databases** need a separate migration review. Compare an isolated schema copy with the baseline, reconcile migration history and check existing proposal states before applying a reviewed delta. Do not replay the full baseline on a populated schema or copy historical payment flags into test orders.
+**Existing databases** need a separate migration review. Compare an isolated schema copy with the baseline, reconcile migration history and check existing proposal states before applying a reviewed delta. Do not replay the full baseline on a populated schema or copy historical payment flags into test orders. If the `test_orders` table is missing or the test keys are unavailable, the owner can still use the gig page. Checkout stays disabled.
 
 ## Optional services
 

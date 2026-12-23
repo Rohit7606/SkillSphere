@@ -144,6 +144,10 @@ const fs = require('fs'),
     await page.getByRole('button', { name: 'Refresh', exact: true }).click();
     await page.getByText(/include a session filter/).waitFor();
     await shot('work');
+    await visit('details');
+    await page.getByText('Test checkout is unavailable for this project.').waitFor();
+    process.env.RAZORPAY_KEY_ID = 'rzp_test_' + require('node:crypto').randomUUID();
+    process.env.RAZORPAY_KEY_SECRET = require('node:crypto').randomUUID();
     // Test the browser contract separately from the SDK signature and persistence tests.
     await visit('details');
     await page.route('https://checkout.razorpay.com/v1/checkout.js', (r) =>

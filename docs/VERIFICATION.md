@@ -31,7 +31,7 @@ The database URL is a build placeholder. The suite replaces the database module 
 ## What the tests exercise
 
 - [The suite](../tests/workflows.test.cjs) checks score shape, finite range, tie order, missing configuration, simulated timeout and provider failure. It exercises signed-out, wrong-role, owner and administrator decisions with a substituted session.
-- [The fixture](../tests/fixture.cjs) applies the baseline SQL to PGlite. Route calls cover competing proposals, persisted chat, suspension, notification ownership, assigned milestone transitions and test checkout. The actual signature helpers run with temporary test material. Provider requests are simulated. Callback and webhook retries converge on one record. This does not reproduce multi-connection database contention.
+- [The fixture](../tests/fixture.cjs) applies the baseline SQL to PGlite. Route calls cover competing proposals, persisted chat, suspension, notification ownership, assigned milestone transitions and test checkout. The suite also checks that a live-mode key prefix or a missing test orders table disables checkout. The actual signature helpers run with temporary test material. Provider requests are simulated. Callback and webhook retries converge on one record. This does not reproduce multi-connection database contention.
 - Socket.IO runs on a temporary loopback port. The test rejects the wrong origin, a replayed ticket and an unauthorized publisher. It checks targeted refresh, disconnect and a new connection with a fresh ticket. Hosted reconnect behavior remains open.
 
 ## Browser evidence and regeneration

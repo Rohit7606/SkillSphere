@@ -1,6 +1,7 @@
 import React from 'react';
 import { db } from '../../../../../lib/db';
-import { gigs, proposals, users, freelancers, clients, testOrders } from '../../../../../lib/db/schema';
+import { gigs, proposals, users, freelancers, clients } from '../../../../../lib/db/schema';
+import { testCheckoutState } from '../../../../../lib/checkout';
 import { eq, desc } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
@@ -63,12 +64,10 @@ export default async function GigDetailsPage({ params }: { params: Promise<{ id:
     .where(eq(proposals.gigId, id))
     .orderBy(desc(proposals.createdAt));
 
-  // Read test captures independently of legacy payment rows
-  const gigPayments = await db.select().from(testOrders).where(eq(testOrders.gigId, id));
-  const testCaptured = gigPayments.some(p => Boolean(p.capturedAt));
-
-  // Can only test checkout if there is an accepted proposal
-  const hasAcceptedProposal = gigProposals.some(p => p.status === 'accepted');
+  const accepted = gigProposals.filter(p => p.status === 'accepted');
+  const hasAcceptedProposal = accepted.length > 0;
+  const checkout = isGigOwner && accepted.length === 1 ? await testCheckoutState(id) : null;
+  const checkoutOpen = ['open', 'in_progress'].includes(gig.status);
 
   // Check if current user is the accepted freelancer
   const isAcceptedFreelancer = gigProposals.some(p => p.status === 'accepted' && p.freelancerUserId === dbUser.id);
@@ -139,8 +138,11 @@ export default async function GigDetailsPage({ params }: { params: Promise<{ id:
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         <div className="lg:col-span-2 flex flex-col gap-6">
-          {isGigOwner && testCaptured && <p>Test capture confirmed. No funds held or paid out.</p>}
-          {isGigOwner && !testCaptured && hasAcceptedProposal && ['open','in_progress'].includes(gig.status) && <FundEscrowButton gigId={gig.id} budget={gigProposals.find(p=>p.status==='accepted')?.bidAmount ?? 0} />}
+          {checkout === 'captured' && <p>Test capture confirmed. No funds held or paid out.</p>}
+          {checkoutOpen && checkout === 'ready' && (
+            <FundEscrowButton gigId={gig.id} budget={accepted[0].bidAmount} />
+          )}
+          {checkoutOpen && checkout === 'unavailable' && <p>Test checkout is unavailable for this project.</p>}
 
           {['in_progress', 'completed', 'disputed'].includes(gig.status) && isParticipant && (
             <ProjectProgressTracker gigId={gig.id} milestones={gig.milestones ?? []} isClient={isGigOwner} />

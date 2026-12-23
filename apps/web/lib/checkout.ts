@@ -17,11 +17,32 @@ const receipt = input.extend({
 });
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
+function testCredentials() {
+  const key = process.env.RAZORPAY_KEY_ID;
+  const secret = process.env.RAZORPAY_KEY_SECRET;
+  if (key?.startsWith('rzp_test_') && secret) return { key, secret };
+}
+
+export async function testCheckoutState(gigId: string) {
+  if (!testCredentials()) return 'unavailable';
+  try {
+    const [order] = await db
+      .select({ capturedAt: testOrders.capturedAt })
+      .from(testOrders)
+      .where(eq(testOrders.gigId, gigId))
+      .limit(1);
+    return order?.capturedAt ? 'captured' : 'ready';
+  } catch {
+    // Existing installations may predate test_orders. Keep the rest of the gig accessible.
+    return 'unavailable';
+  }
+}
+
 export async function checkout(req: Request, kind: 'order' | 'verify' | 'webhook') {
   try {
-    const key = process.env.RAZORPAY_KEY_ID;
-    const secret = process.env.RAZORPAY_KEY_SECRET;
-    if (!key?.startsWith('rzp_test_') || !secret) return fail(503, 'Test checkout unavailable');
+    const credentials = testCredentials();
+    if (!credentials) return fail(503, 'Test checkout unavailable');
+    const { key, secret } = credentials;
     const gateway = new Razorpay({ key_id: key, key_secret: secret });
     let orderId: string, paymentId: string;
     if (kind === 'webhook') {

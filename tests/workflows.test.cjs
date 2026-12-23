@@ -70,6 +70,11 @@ test('session, admin and gig owner boundaries', async () => {
 });
 test('test-mode gating, no accepted bid, and competing proposals', async () => {
   assert.equal((await f.checkout(send(), 'order')).status, 503);
+  assert.equal(await f.testCheckoutState(gigId), 'unavailable');
+  process.env.RAZORPAY_KEY_ID = 'rzp_live_' + randomUUID();
+  process.env.RAZORPAY_KEY_SECRET = key;
+  assert.equal((await f.checkout(send(), 'order')).status, 503);
+  assert.equal(await f.testCheckoutState(gigId), 'unavailable');
   Object.assign(process.env, {
     RAZORPAY_KEY_ID: 'rzp_test_' + randomUUID(),
     RAZORPAY_KEY_SECRET: key,
@@ -80,6 +85,14 @@ test('test-mode gating, no accepted bid, and competing proposals', async () => {
     const res = await f.proposal.POST(send(), { params: Promise.resolve({ id: bid.id }) });
     assert.equal(res.status, i ? 409 : 200);
   }
+  await f.pg.exec('ALTER TABLE test_orders RENAME TO hidden_orders');
+  try {
+    assert.equal(await f.testCheckoutState(gigId), 'unavailable');
+    assert.equal((await f.checkout(send(), 'order')).status, 503);
+  } finally {
+    await f.pg.exec('ALTER TABLE hidden_orders RENAME TO test_orders');
+  }
+  assert.equal(await f.testCheckoutState(gigId), 'ready');
 });
 test('private history and persistent messages ignore the supplied sender', async () => {
   const history = () => f.messages.GET(new Request('http://localhost/?gigId=' + gigId));
@@ -138,6 +151,7 @@ test('wrong proof, order, amount, currency and uncaptured provider state cannot 
     f.gateway.payments = { fetch: async () => ({ ...payment, ...mismatch }) };
     assert.ok([400, 409].includes((await f.checkout(send(proof), 'verify')).status));
   }
+  assert.equal(await f.testCheckoutState(gigId), 'ready');
   assert.equal((await f.db.select().from(f.tables.testOrders))[0].paymentId, null);
 });
 test('signed raw webhook, callback and duplicate delivery converge without escrow', async () => {
@@ -160,6 +174,7 @@ test('signed raw webhook, callback and duplicate delivery converge without escro
   assert.equal((await webhook(raw)).status, 200);
   assert.equal((await f.checkout(send(proof), 'verify')).status, 200);
   assert.equal((await webhook(raw)).status, 200);
+  assert.equal(await f.testCheckoutState(gigId), 'captured');
   assert.equal((await f.db.select().from(f.tables.testOrders))[0].paymentId, payment.id);
   assert.equal((await f.db.select().from(f.tables.payments)).length, 0);
 });
