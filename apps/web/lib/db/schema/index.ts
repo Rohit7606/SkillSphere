@@ -1,5 +1,7 @@
 import { pgTable, uuid, text, timestamp, integer, boolean, json, varchar } from 'drizzle-orm/pg-core';
 
+export type WorkSample={id:number;image:string;title:string;tech:string}
+export type Milestone={id:string;title:string;amount:number;dueDate?:string;status:string}
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey(),
   email: text('email').notNull().unique(),
@@ -19,7 +21,7 @@ export const freelancers = pgTable('freelancers', {
   hourlyRate: integer('hourly_rate'),
   location: text('location'),
   reputationScore: integer('reputation_score').default(0),
-  portfolio: json('portfolio').$type<any[]>(),
+  portfolio: json('portfolio').$type<WorkSample[]>(),
 });
 
 export const clients = pgTable('clients', {
@@ -35,7 +37,7 @@ export const gigs = pgTable('gigs', {
   title: text('title').notNull(),
   description: text('description').notNull(),
   budget: integer('budget').notNull(),
-  milestones: json('milestones').$type<any[]>(),
+  milestones: json('milestones').$type<Milestone[]>(),
   status: varchar('status', { length: 20 }).notNull(), // 'draft'|'open'|'in_progress'|'completed'|'cancelled'|'disputed'
   location: text('location'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -128,3 +130,15 @@ export const bookings = pgTable('bookings', {
   notes: text('notes'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+// One test order covers the accepted bid and the listed milestone IDs at checkout.
+export const testOrders = pgTable('test_orders', {
+  orderId: text('order_id').primaryKey(),
+  gigId: uuid('gig_id').references(()=>gigs.id).unique().notNull(),
+  proposalId: uuid('proposal_id').references(()=>proposals.id).notNull(),
+  milestoneIds: json('milestone_ids').$type<string[]>().notNull(),
+  amount: integer('amount').notNull(),
+  currency: text('currency').notNull(),
+  paymentId: text('payment_id').unique(),
+  capturedAt: timestamp('captured_at')
+})

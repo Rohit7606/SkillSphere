@@ -9,7 +9,7 @@ export function CreateMilestoneModal({ gigId }: { gigId: string }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
+
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -39,8 +39,8 @@ export function CreateMilestoneModal({ gigId }: { gigId: string }) {
       setAmount('');
       setDueDate('');
       router.refresh();
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error((error instanceof Error ? error.message : 'Request failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -48,7 +48,7 @@ export function CreateMilestoneModal({ gigId }: { gigId: string }) {
 
   return (
     <>
-      <button 
+      <button
         onClick={() => setIsOpen(true)}
         className="mt-4 px-4 py-2 bg-accent-primary text-white rounded-md text-sm font-medium hover:bg-accent-hover transition-colors flex items-center gap-2"
       >
@@ -58,20 +58,20 @@ export function CreateMilestoneModal({ gigId }: { gigId: string }) {
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
           <div className="bg-surface border border-border rounded-2xl p-6 w-full max-w-md shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-            <button 
+            <button
               onClick={() => setIsOpen(false)}
               className="absolute right-4 top-4 text-text-secondary hover:text-foreground transition-colors"
             >
               <X className="h-5 w-5" />
             </button>
-            
+
             <h2 className="text-xl font-bold text-foreground mb-6">Create New Milestone</h2>
-            
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-text-secondary mb-1">Title *</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent-primary/50"
@@ -79,11 +79,11 @@ export function CreateMilestoneModal({ gigId }: { gigId: string }) {
                   required
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-text-secondary mb-1">Amount (₹) *</label>
-                <input 
-                  type="number" 
+                <input
+                  type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent-primary/50"
@@ -95,16 +95,16 @@ export function CreateMilestoneModal({ gigId }: { gigId: string }) {
 
               <div>
                 <label className="block text-sm font-medium text-text-secondary mb-1">Due Date (Optional)</label>
-                <input 
-                  type="date" 
+                <input
+                  type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
                   className="w-full bg-background border border-border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-accent-primary/50"
                 />
               </div>
-              
-              <button 
-                type="submit" 
+
+              <button
+                type="submit"
                 disabled={isSubmitting}
                 className="w-full bg-foreground text-background font-bold py-3 rounded-xl hover:bg-foreground/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mt-6"
               >

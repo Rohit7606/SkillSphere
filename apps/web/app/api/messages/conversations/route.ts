@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '../../../../lib/db';
 import { gigs, proposals, users, clients, freelancers, messages } from '../../../../lib/db/schema';
-import { eq, or, and, desc } from 'drizzle-orm';
+import { eq, inArray, and, desc } from 'drizzle-orm';
 import { auth } from '@clerk/nextjs/server';
 
 export async function GET(req: Request) {
@@ -10,12 +10,12 @@ export async function GET(req: Request) {
     if (!clerkId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const [dbUser] = await db.select().from(users).where(eq(users.clerkId, clerkId));
-    if (!dbUser) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    if (!dbUser||dbUser.status!=='active') return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
     const [freelancer] = await db.select().from(freelancers).where(eq(freelancers.userId, dbUser.id));
     const [client] = await db.select().from(clients).where(eq(clients.userId, dbUser.id));
 
-    let userGigs: any[] = [];
+    let userGigs: {gigId:string;gigTitle:string;otherUserId:string;otherUserEmail:string;otherUserName:string|null}[] = [];
 
     if (dbUser.role === 'client' && client) {
       // Client's gigs with accepted proposals
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
       // Fetch latest message for the preview
       const [latestMsg] = await db.select()
         .from(messages)
-        .where(eq(messages.gigId, g.gigId))
+        .where(and(eq(messages.gigId,g.gigId),inArray(messages.senderId,[dbUser.id,g.otherUserId]),inArray(messages.receiverId,[dbUser.id,g.otherUserId])))
         .orderBy(desc(messages.createdAt))
         .limit(1);
 
@@ -61,7 +61,7 @@ export async function GET(req: Request) {
         gigTitle: g.gigTitle,
         initials: g.otherUserEmail ? g.otherUserEmail.charAt(0).toUpperCase() : 'U',
         color: 'from-indigo-500 to-purple-500',
-        status: 'Online',
+        status: 'Project chat',
         lastMessageTime: latestMsg ? new Date(latestMsg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'No messages',
         lastMessageText: latestMsg ? latestMsg.content : 'Start the conversation!',
         timestamp: latestMsg ? new Date(latestMsg.createdAt).getTime() : 0
@@ -72,7 +72,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ data: conversations, currentUserId: dbUser.id });
   } catch (error) {
-    console.error(error);
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

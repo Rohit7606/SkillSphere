@@ -1,4 +1,6 @@
 "use server";
+import {auth} from '@clerk/nextjs/server'
+import {participants} from '../../lib/participants'
 import { v2 as cloudinary } from 'cloudinary';
 
 cloudinary.config({
@@ -8,9 +10,11 @@ cloudinary.config({
 });
 
 export async function uploadChatAttachment(formData: FormData) {
+  const {userId}=await auth()
+  if(!userId||!await participants(String(formData.get('gigId')),userId))throw Error('Forbidden')
   const file = formData.get('file') as File;
-  if (!file) throw new Error("No file");
-  
+  if (!(file instanceof File)||file.size>5000000) throw new Error("No file");
+
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
 

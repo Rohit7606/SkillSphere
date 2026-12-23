@@ -1,3 +1,4 @@
+import {activeAdmin} from '../../../../../../lib/admin'
 import { NextResponse } from 'next/server';
 import { db } from '../../../../../../lib/db';
 import { disputes, gigs, users, payments } from '../../../../../../lib/db/schema';
@@ -12,6 +13,7 @@ const resolveSchema = z.object({
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
+    if(!await activeAdmin())return NextResponse.json({error:'Forbidden'},{status:403});
     const { id } = await params;
     const { userId: clerkId } = await auth();
     if (!clerkId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -34,21 +36,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const finalGigStatus = resolution === 'resolved_client' ? 'cancelled' : 'completed';
     await db.update(gigs).set({ status: finalGigStatus }).where(eq(gigs.id, dispute.gigId));
 
-    // Release escrow depending on resolution
-    const [payment] = await db.select().from(payments).where(eq(payments.gigId, dispute.gigId));
-    if (payment) {
-      if (resolution === 'resolved_client') {
-        await db.update(payments).set({ status: 'refunded', escrowStatus: 'released' }).where(eq(payments.id, payment.id));
-      } else if (resolution === 'resolved_freelancer') {
-        await db.update(payments).set({ status: 'captured', escrowStatus: 'released' }).where(eq(payments.id, payment.id));
-      } else if (resolution === 'resolved_split') {
-        await db.update(payments).set({ status: 'partial_refund', escrowStatus: 'released' }).where(eq(payments.id, payment.id));
-      }
-    }
-
     return NextResponse.json({ success: true, resolution });
-  } catch (error: any) {
-    console.error('[DISPUTE_RESOLVE_ERROR]', error);
+  } catch (error) {
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

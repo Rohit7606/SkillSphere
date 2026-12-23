@@ -3,12 +3,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, Check } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { io } from 'socket.io-client';
+import {subscribe} from '../../lib/subscribe'
 import { useUser } from '@clerk/nextjs';
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<{id:string;createdAt:string;readAt:string|null;payload:{message?:string}}[]>([]);
   const { user } = useUser();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -22,37 +22,17 @@ export function NotificationBell() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [wrapperRef]);
 
-  // Fetch initial notifications
-  useEffect(() => {
-    async function fetchNotifications() {
-      try {
-        const res = await fetch('/api/notifications');
-        const json = await res.json();
-        if (json.data) setNotifications(json.data);
-      } catch (err) {
-        console.error('Failed to fetch notifications', err);
-      }
+  useEffect(()=>{
+    if(!user?.id)return
+    let active=true
+    async function refresh(){
+      try{const res=await fetch('/api/notifications')
+      if(res.ok){const {data}=await res.json();if(active)setNotifications(data)}}catch{return}
     }
-    fetchNotifications();
-  }, []);
-
-  // Set up socket listener for real-time notifications
-  useEffect(() => {
-    if (!user?.id) return;
-    
-    // Connect to the separate express socket server running on port 3001
-    const socket = io('http://localhost:3001', {
-      query: { clerkId: user.id }
-    });
-
-    socket.on('new_notification', (notification) => {
-      setNotifications((prev) => [notification, ...prev]);
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, [user?.id]);
+    void refresh()
+    const close=subscribe(refresh)
+    return ()=>{active=false;close?.()}
+  },[user?.id])
 
   const unreadCount = notifications.filter(n => !n.readAt).length;
 
@@ -62,13 +42,13 @@ export function NotificationBell() {
       setNotifications(notifications.map(n => n.id === id ? { ...n, readAt: new Date().toISOString() } : n));
       await fetch(`/api/notifications/${id}/read`, { method: 'PATCH' });
     } catch (error) {
-      console.error('Failed to mark as read', error);
+      console.error('Request failed');
     }
   };
 
   return (
     <div className="relative" ref={wrapperRef}>
-      <button 
+      <button
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 rounded-full text-text-secondary hover:bg-surface-hover hover:text-foreground transition-colors"
       >
@@ -91,7 +71,7 @@ export function NotificationBell() {
               </span>
             )}
           </div>
-          
+
           <div className="max-h-96 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="p-6 text-center text-text-secondary text-sm">
@@ -100,8 +80,8 @@ export function NotificationBell() {
             ) : (
               <div className="divide-y divide-border">
                 {notifications.map((notif) => (
-                  <div 
-                    key={notif.id} 
+                  <div
+                    key={notif.id}
                     className={`p-4 transition-colors ${notif.readAt ? 'bg-surface opacity-75' : 'bg-surface-hover'}`}
                   >
                     <div className="flex gap-3">
@@ -114,7 +94,7 @@ export function NotificationBell() {
                         </p>
                       </div>
                       {!notif.readAt && (
-                        <button 
+                        <button
                           onClick={() => markAsRead(notif.id)}
                           className="h-6 w-6 rounded-full hover:bg-color-success/20 flex items-center justify-center text-color-success transition-colors shrink-0"
                           title="Mark as read"

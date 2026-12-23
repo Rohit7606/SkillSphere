@@ -9,31 +9,31 @@ import { ReviewAnalytics } from '../../../../components/reviews/review-analytics
 import { ReviewCard, Review } from '../../../../components/reviews/review-card';
 
 // Mock calculation for weighted score (recency * rating * completion)
-function calculateWeightedScore(allReviews: any[]) {
+function calculateWeightedScore(allReviews: {rating:number;createdAt:Date}[]) {
   if (allReviews.length === 0) return 0;
-  
+
   let totalScore = 0;
   let totalWeight = 0;
-  
+
   const now = new Date().getTime();
-  
+
   allReviews.forEach(r => {
     // Recency weight (newer reviews weigh more)
     const ageInDays = (now - new Date(r.createdAt).getTime()) / (1000 * 60 * 60 * 24);
     const recencyWeight = Math.max(0.1, Math.exp(-ageInDays / 365)); // decays over a year
-    
+
     // Completion rate weight (hardcoded 0.95 for MVP)
-    const completionWeight = 0.95; 
-    
+    const completionWeight = 0.95;
+
     const weight = recencyWeight * completionWeight;
-    
+
     // Scale 1-5 rating to 20-100 score
     const scoreVal = r.rating * 20;
-    
+
     totalScore += (scoreVal * weight);
     totalWeight += weight;
   });
-  
+
   return totalWeight > 0 ? (totalScore / totalWeight) : 0;
 }
 
@@ -68,7 +68,7 @@ export default async function ReviewsPage() {
   // Compute stats
   const totalReviews = userReviews.length;
   const breakdown: { [key: number]: number } = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-  
+
   userReviews.forEach(r => {
     if (r.rating >= 1 && r.rating <= 5) {
       breakdown[r.rating]++;
@@ -91,11 +91,11 @@ export default async function ReviewsPage() {
           <div className="absolute -top-[50%] -right-[10%] w-[70%] h-[150%] bg-white/10 blur-[100px] rounded-full rotate-12 group-hover:rotate-45 transition-transform duration-1000"></div>
           <div className="absolute -bottom-[50%] -left-[10%] w-[50%] h-[150%] bg-black/20 blur-[120px] rounded-full"></div>
         </div>
-        
+
         <div className="absolute -right-12 -bottom-12 opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-1000 pointer-events-none">
           <Star className="w-96 h-96 text-white" />
         </div>
-        
+
         <div className="relative z-10 w-full">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-4 text-white drop-shadow-md">
             <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-inner">
@@ -104,19 +104,19 @@ export default async function ReviewsPage() {
             Reputation & Reviews
           </h1>
           <p className="text-white/80 mt-4 max-w-xl text-lg font-medium leading-relaxed">
-            Track your {isClientRole ? 'freelancer' : 'client'} feedback and trust metrics elegantly.
+            Track your {isClientRole ? 'freelancer' : 'client'} feedback and trust metrics.
           </p>
         </div>
       </div>
 
-      <ReviewAnalytics 
-        reviews={displayReviews} 
+      <ReviewAnalytics
+        reviews={displayReviews}
         isClient={isClientRole}
       />
 
       <div>
         <h3 className="text-xl font-semibold text-foreground mb-6">Recent Reviews</h3>
-        
+
         {displayReviews.length === 0 ? (
           <div className="text-center py-12 bg-surface border border-border border-dashed rounded-xl">
             <p className="text-text-secondary">

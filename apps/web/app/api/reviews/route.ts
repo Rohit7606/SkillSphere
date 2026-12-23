@@ -1,3 +1,4 @@
+import {participants} from '../../../lib/participants'
 import { NextResponse } from 'next/server';
 import { db } from '../../../lib/db';
 import { reviews, users, gigs, proposals, clients } from '../../../lib/db/schema';
@@ -19,17 +20,9 @@ export async function POST(req: Request) {
     if (!gig) return NextResponse.json({ error: 'Gig not found' }, { status: 404 });
     if (gig.status !== 'completed') return NextResponse.json({ error: 'Can only review completed gigs' }, { status: 400 });
 
-    // Ensure the reviewer is part of the gig (client or the accepted freelancer)
-    const [reviewerClient] = await db.select().from(clients).where(eq(clients.userId, dbUser.id));
-    const [revieweeClient] = await db.select().from(clients).where(eq(clients.userId, revieweeId));
-    
-    const isClientReviewing = reviewerClient && reviewerClient.id === gig.clientId;
-    const isFreelancerReviewing = revieweeClient && revieweeClient.id === gig.clientId;
-
-    if (!isClientReviewing && !isFreelancerReviewing) {
-      return NextResponse.json({ error: 'You are not authorized to review this gig' }, { status: 403 });
-    }
-
+    const pair=await participants(gigId,clerkId)
+    if(!pair||pair.receiver.id!==revieweeId)return NextResponse.json({error:'Forbidden'},{status:403})
+    if(!Number.isInteger(rating)||rating<1||rating>5)return NextResponse.json({error:'Invalid rating'},{status:400})
     // Check if review already exists
     const existingReviews = await db.select().from(reviews).where(
       and(eq(reviews.gigId, gigId), eq(reviews.reviewerId, dbUser.id))
@@ -48,8 +41,8 @@ export async function POST(req: Request) {
     }).returning();
 
     return NextResponse.json({ data: newReview }, { status: 201 });
-  } catch (error: any) {
-    console.error('[REVIEW_CREATE_ERROR]', error);
+  } catch (error) {
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

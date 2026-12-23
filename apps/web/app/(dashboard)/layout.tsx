@@ -12,18 +12,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!userId) redirect('/login');
 
   const [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId));
-  
+
   if (!dbUser) {
     redirect('/onboarding');
   }
 
+  if(dbUser.status!=='active')return <p>Account unavailable.</p>
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground selection:bg-accent-primary/20">
-      
+
       <Sidebar />
-      
+
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
+      <main className="min-w-0 flex-1 flex flex-col h-screen overflow-hidden relative z-10">
         <Topbar />
 
         {/* Scrollable Content Region */}

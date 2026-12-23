@@ -1,9 +1,12 @@
+import {activeAdmin} from '../../lib/admin'
+import {redirect} from 'next/navigation'
 import React from 'react';
 import { AdminSidebar } from '../../components/admin/admin-sidebar';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  if(!await activeAdmin())redirect('/dashboard')
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <AdminSidebar />

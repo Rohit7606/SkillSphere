@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { UserCircle, MapPin, Star, Clock, Trophy, Mail, CheckCircle2, Briefcase, ChevronRight, Activity, ArrowUpRight } from 'lucide-react';
 import { BookMeetingModal } from '../bookings/book-meeting-modal';
 
-export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, reviews: any[] }) {
+export function PublicProfileBento({ freelancer, reviews }: { freelancer: Omit<typeof import("../../lib/db/schema").freelancers.$inferSelect,"userId"> & {avatarUrl:string|null;email:string;name:string|null}, reviews: {id:string;comment:string|null;rating:number;reviewerAvatar?:string|null;reviewerName?:string|null}[] }) {
   const containerVariants = {
     hidden: { opacity: 0 },
     show: {
@@ -16,7 +16,7 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
 
   const itemVariants = {
     hidden: { opacity: 0, y: 15 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+    show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } }
   };
 
   const portfolioItems = freelancer.portfolio || [];
@@ -26,7 +26,7 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
   const avgRating = hasReviews ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1) : '0.0';
 
   // Provide a minimum reputation score for new/uncalculated profiles so it doesn't look broken (0)
-  const displayReputation = freelancer.reputationScore > 0 ? freelancer.reputationScore : 1;
+  const displayReputation = freelancer.reputationScore ?? 0;
 
   return (
     <div className="w-full relative">
@@ -42,13 +42,13 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
           <div className="w-full h-28 bg-accent-primary rounded-t-2xl relative overflow-hidden">
              <div className="absolute inset-0 bg-black/5"></div>
           </div>
-          
+
           <div className="relative px-6 md:px-8 pb-5">
             <div className="flex flex-col md:flex-row gap-5">
               {/* Avatar Profile (Overlapping) */}
               <div className="-mt-10 h-24 w-24 rounded-2xl bg-white p-1.5 shadow-md shrink-0 relative z-10 border border-slate-100 mx-auto md:mx-0">
                 {freelancer.avatarUrl ? (
-                  <img src={freelancer.avatarUrl} alt={freelancer.name} className="w-full h-full object-cover rounded-xl" />
+                  <img src={freelancer.avatarUrl} alt={freelancer.name ?? "Profile"} className="w-full h-full object-cover rounded-xl" />
                 ) : (
                   <div className="w-full h-full bg-slate-50 rounded-xl flex items-center justify-center">
                     <UserCircle className="h-12 w-12 text-slate-300" />
@@ -59,23 +59,23 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
                   <CheckCircle2 className="h-4 w-4 text-white" />
                 </div>
               </div>
-              
+
               <div className="flex-1 text-center md:text-left pt-2 md:pt-3 z-10">
                 <div className="flex flex-col md:flex-row md:items-center gap-3">
                   <h1 className="text-2xl font-bold text-slate-800 tracking-tight">
                     {freelancer.name || (freelancer.email ? freelancer.email.split('@')[0] : `Freelancer ${freelancer.id.substring(0,6)}`)}
                   </h1>
                   <span className="inline-flex px-2.5 py-0.5 bg-amber-100 text-amber-700 text-[10px] uppercase tracking-bold font-bold rounded-full shadow-sm mx-auto md:mx-0 items-center justify-center">
-                    <Star className="h-2.5 w-2.5 mr-1 fill-amber-500 text-amber-500" /> Top Rated
+                    <Star className="h-2.5 w-2.5 mr-1 fill-amber-500 text-amber-500" /> Freelancer
                   </span>
                 </div>
                 <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-slate-600 mt-2 font-medium">
                   <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-accent-primary" /> {freelancer.location || 'Remote'}</span>
                   <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-accent-primary" /> ₹{freelancer.hourlyRate}/hr</span>
-                  <span className="flex items-center gap-1.5 text-emerald-600"><CheckCircle2 className="h-4 w-4" /> Available Now</span>
+
                 </div>
               </div>
-              
+
               {/* Properly aligned button */}
               <div className="w-full md:w-auto shrink-0 flex justify-center md:justify-end ml-auto z-10 pt-2 md:pt-4">
                 <BookMeetingModal freelancerId={freelancer.id} freelancerName={freelancer.name || 'Freelancer'} />
@@ -146,7 +146,7 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
 
               {hasReviews ? (
                 <div className="space-y-4 flex-1">
-                  {reviews.map((review: any) => (
+                  {reviews.map((review) => (
                     <div key={review.id} className="p-4 rounded-xl bg-slate-50 border border-slate-100">
                       <div className="flex items-center gap-3 mb-3">
                         <div className="shrink-0 h-8 w-8 rounded-full bg-slate-200 overflow-hidden">
@@ -165,7 +165,7 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
                           </div>
                         </div>
                       </div>
-                      <p className="text-slate-600 text-xs leading-relaxed italic">"{review.comment}"</p>
+                      <p className="text-slate-600 text-xs leading-relaxed italic">“{review.comment}”</p>
                     </div>
                   ))}
                 </div>
@@ -193,7 +193,7 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
 
             {hasPortfolio ? (
               <div className={`grid gap-5 flex-1 ${portfolioItems.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
-                {portfolioItems.slice(0, 6).map((item: any, idx: number) => (
+                {portfolioItems.slice(0, 6).map((item, idx: number) => (
                   <motion.div
                     key={item.id || idx}
                     whileHover={{ y: -4 }}
@@ -242,5 +242,3 @@ export function PublicProfileBento({ freelancer, reviews }: { freelancer: any, r
     </div>
   );
 }
-
-

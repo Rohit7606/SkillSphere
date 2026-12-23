@@ -31,10 +31,10 @@ export default async function AnalyticsPage() {
 
   // --- CLIENT VIEW ---
   if (client && !freelancer) {
-    let [{ totalSpent }] = await db.select({ totalSpent: sum(payments.amount) })
+    const [{ totalSpent }] = await db.select({ totalSpent: sum(payments.amount) })
       .from(payments).where(eq(payments.clientId, client.id));
-      
-    let [{ activeGigs }] = await db.select({ activeGigs: count() })
+
+    const [{ activeGigs }] = await db.select({ activeGigs: count() })
       .from(gigs).where(and(eq(gigs.clientId, client.id), eq(gigs.status, 'in_progress')));
 
     const clientPayments = await db.select({
@@ -50,11 +50,11 @@ export default async function AnalyticsPage() {
     const topHiresMap = new Map<string, { name: string, amount: number, initials: string, color: string, role: string }>();
     const colors = ['from-indigo-500 to-purple-500', 'from-pink-500 to-rose-500', 'from-emerald-500 to-teal-500'];
     let colorIdx = 0;
-    
+
     for (const p of clientPayments) {
-      const existing = topHiresMap.get(p.freelancerId) || { 
-        name: p.freelancerName || (p.freelancerEmail ? p.freelancerEmail.split('@')[0] : 'Freelancer'), 
-        amount: 0, 
+      const existing = topHiresMap.get(p.freelancerId) || {
+        name: p.freelancerName || (p.freelancerEmail ? p.freelancerEmail.split('@')[0] : 'Freelancer'),
+        amount: 0,
         initials: p.freelancerName ? p.freelancerName.charAt(0).toUpperCase() : (p.freelancerEmail ? p.freelancerEmail.charAt(0).toUpperCase() : 'F'),
         color: colors[colorIdx++ % colors.length],
         role: 'Freelancer'
@@ -63,7 +63,7 @@ export default async function AnalyticsPage() {
       topHiresMap.set(p.freelancerId, existing);
     }
     const topHires = Array.from(topHiresMap.values()).sort((a, b) => b.amount - a.amount).slice(0, 5);
-      
+
       return (
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
         {/* Premium Header */}
@@ -73,11 +73,11 @@ export default async function AnalyticsPage() {
             <div className="absolute -top-[50%] -right-[10%] w-[70%] h-[150%] bg-white/10 blur-[100px] rounded-full rotate-12 group-hover:rotate-45 transition-transform duration-1000"></div>
             <div className="absolute -bottom-[50%] -left-[10%] w-[50%] h-[150%] bg-black/20 blur-[120px] rounded-full"></div>
           </div>
-          
+
           <div className="absolute -right-12 -bottom-12 opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-1000 pointer-events-none">
             <BarChart className="w-96 h-96 text-white" />
           </div>
-          
+
           <div className="relative z-10 w-full">
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-4 text-white drop-shadow-md">
               <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-inner">
@@ -92,7 +92,7 @@ export default async function AnalyticsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
-          {/* Total Spent Card */}
+          {/* Legacy spending (unverified) Card */}
           <div className="bg-surface border border-border rounded-[2rem] p-8 flex flex-col gap-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group hover:border-accent-primary/30 transition-colors">
             <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-700 pointer-events-none">
               <Wallet className="w-32 h-32 text-foreground" />
@@ -101,13 +101,13 @@ export default async function AnalyticsPage() {
               <div className="p-2 bg-accent-primary/10 rounded-lg">
                 <Wallet className="h-4 w-4 text-accent-primary" />
               </div>
-              Total Spent
+              Legacy spending (unverified)
             </div>
             <div className="relative z-10 text-5xl font-black text-foreground tracking-tighter">
               ₹{Number(totalSpent || 0).toLocaleString()}
             </div>
           </div>
-          
+
           {/* Active Gigs Card */}
           <div className="bg-surface border border-border rounded-[2rem] p-8 flex flex-col gap-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group hover:border-accent-primary/30 transition-colors">
             <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-700 pointer-events-none">
@@ -124,12 +124,12 @@ export default async function AnalyticsPage() {
             </div>
           </div>
         </div>
-        
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
           <div className="lg:col-span-2">
             <RevenueChart title="Spending Analytics" subtitle="Capital deployment velocity" isClient={true} />
           </div>
-          
+
           <div className="lg:col-span-1 bg-surface border border-border rounded-[2rem] p-8 flex flex-col justify-between shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
              <div>
                 <h3 className="text-xl font-bold text-foreground mb-6">Top Hires</h3>
@@ -150,7 +150,7 @@ export default async function AnalyticsPage() {
                   ))}
                 </div>
              </div>
-             
+
              <Link href="/dashboard/gigs" className="w-full mt-6 py-3 rounded-xl border border-border bg-background text-foreground font-bold hover:bg-surface-hover transition-colors flex justify-center items-center">
                View Freelancer Roster
              </Link>
@@ -171,9 +171,9 @@ export default async function AnalyticsPage() {
   // Fetch Earnings
   const freelancerPayments = await db.select().from(payments)
     .where(and(eq(payments.freelancerId, freelancer.id), eq(payments.escrowStatus, 'released')));
-  
+
   const totalEarnings = freelancerPayments.reduce((acc, curr) => acc + (curr.amount || 0), 0);
-  
+
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
   const sixtyDaysAgo = new Date();
@@ -192,8 +192,8 @@ export default async function AnalyticsPage() {
     .from(reviews)
     .where(eq(reviews.revieweeId, dbUser.id));
 
-  const averageRating = allReviews.length 
-    ? allReviews.reduce((acc, curr) => acc + curr.rating, 0) / allReviews.length 
+  const averageRating = allReviews.length
+    ? allReviews.reduce((acc, curr) => acc + curr.rating, 0) / allReviews.length
     : 0;
 
   return (
@@ -205,11 +205,11 @@ export default async function AnalyticsPage() {
           <div className="absolute -top-[50%] -right-[10%] w-[70%] h-[150%] bg-white/10 blur-[100px] rounded-full rotate-12 group-hover:rotate-45 transition-transform duration-1000"></div>
           <div className="absolute -bottom-[50%] -left-[10%] w-[50%] h-[150%] bg-black/20 blur-[120px] rounded-full"></div>
         </div>
-        
+
         <div className="absolute -right-12 -bottom-12 opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-1000 pointer-events-none">
           <BarChart className="w-96 h-96 text-white" />
         </div>
-        
+
         <div className="relative z-10 w-full">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-4 text-white drop-shadow-md">
             <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-inner">
@@ -225,7 +225,7 @@ export default async function AnalyticsPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-2">
-        {/* Total Earnings Card */}
+        {/* Legacy earnings (unverified) Card */}
         <div className="bg-surface border border-border rounded-[2rem] p-8 flex flex-col gap-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group hover:border-accent-primary/30 transition-colors">
           <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-700 pointer-events-none">
             <Wallet className="w-32 h-32 text-foreground" />
@@ -234,7 +234,7 @@ export default async function AnalyticsPage() {
             <div className="p-2 bg-accent-primary/10 rounded-lg">
               <Wallet className="h-4 w-4 text-accent-primary" />
             </div>
-            Total Earnings
+            Legacy earnings (unverified)
           </div>
           <div className="relative z-10 text-5xl font-black text-foreground tracking-tighter">
             ₹{Number(totalEarnings || 0).toLocaleString()}

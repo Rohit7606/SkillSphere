@@ -18,7 +18,7 @@ export default async function ProposalsPage() {
   const [freelancer] = await db.select().from(freelancers).where(eq(freelancers.userId, dbUser.id));
   const [client] = await db.select().from(clients).where(eq(clients.userId, dbUser.id));
 
-  let fetchedProposals: any[] = [];
+  let fetchedProposals: React.ComponentProps<typeof ProposalList>["proposals"] = [];
   let isClientView = false;
 
   if (freelancer && !client) {
@@ -67,7 +67,7 @@ export default async function ProposalsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
+
       {/* Premium Header */}
       <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-accent-primary via-[#7256D6] to-foreground p-10 shadow-2xl group border border-white/10">
         {/* Animated Background Mesh/Gradients */}
@@ -75,11 +75,11 @@ export default async function ProposalsPage() {
           <div className="absolute -top-[50%] -right-[10%] w-[70%] h-[150%] bg-white/10 blur-[100px] rounded-full rotate-12 group-hover:rotate-45 transition-transform duration-1000"></div>
           <div className="absolute -bottom-[50%] -left-[10%] w-[50%] h-[150%] bg-black/20 blur-[120px] rounded-full"></div>
         </div>
-        
+
         <div className="absolute -right-12 -bottom-12 opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-1000">
           <FileText className="w-96 h-96 text-white" />
         </div>
-        
+
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-4 text-white drop-shadow-md">
@@ -89,19 +89,19 @@ export default async function ProposalsPage() {
               {isClientView ? 'Received Proposals' : 'My Proposals'}
             </h1>
             <p className="text-white/80 mt-4 max-w-xl text-lg font-medium leading-relaxed">
-              {isClientView 
-                ? 'Review, negotiate, and elegantly manage the bids submitted by top-tier freelancers.' 
+              {isClientView
+                ? 'Compare bids, delivery times and proposed approaches.'
                 : 'Track the status of all your job applications and project bids in real-time.'}
             </p>
           </div>
-          
+
           <div className="hidden md:flex items-center gap-4 bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-2xl shadow-inner">
              <div className="text-center px-4 border-r border-white/20">
                <div className="text-4xl font-black text-white">{displayProposals.length}</div>
                <div className="text-xs text-white/70 uppercase tracking-widest font-bold mt-1">{isClientView ? 'Total Received' : 'Total Sent'}</div>
              </div>
              <div className="text-center px-4">
-               <div className="text-4xl font-black text-white">{displayProposals.filter((p: any) => p.status === 'accepted').length}</div>
+               <div className="text-4xl font-black text-white">{displayProposals.filter((p) => p.status === 'accepted').length}</div>
                <div className="text-xs text-white/70 uppercase tracking-widest font-bold mt-1">Accepted</div>
              </div>
           </div>
@@ -112,7 +112,7 @@ export default async function ProposalsPage() {
 
       {/* Content */}
       <div className="w-full">
-        <ProposalList proposals={displayProposals as any} isClient={isClientView} gigId={""} />
+        <ProposalList proposals={displayProposals} isClient={isClientView} gigId={""} />
       </div>
 
     </div>

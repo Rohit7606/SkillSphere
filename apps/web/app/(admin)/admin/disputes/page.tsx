@@ -1,3 +1,4 @@
+import {activeAdmin} from '@/lib/admin'
 import React from 'react';
 import { db } from '../../../../lib/db';
 import { disputes, gigs, users } from '../../../../lib/db/schema';
@@ -7,6 +8,7 @@ import { ShieldAlert, CheckCircle2 } from 'lucide-react';
 import { ResolveDisputeActions } from '../../../../components/admin/resolve-dispute-actions';
 
 export default async function AdminDisputesPage() {
+  if(!await activeAdmin())return null
   const allDisputes = await db
     .select({
       id: disputes.id,
@@ -28,7 +30,7 @@ export default async function AdminDisputesPage() {
           <ShieldAlert className="h-8 w-8 text-color-error" />
           Dispute Resolution
         </h1>
-        <p className="text-text-secondary mt-1">Mediate conflicts and release held escrow funds.</p>
+        <p className="text-text-secondary mt-1">Record a resolution. No payments will move.</p>
       </div>
 
       <div className="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
@@ -81,7 +83,7 @@ export default async function AdminDisputesPage() {
                   </td>
                 </tr>
               ))}
-              
+
               {allDisputes.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center text-text-secondary">

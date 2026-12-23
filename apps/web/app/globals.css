@@ -6,6 +6,10 @@
 
 @theme {
   --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #EAEFFE;
+  --color-text-secondary: #6A608F;
+  --color-text-disabled: #766F96;
   --color-background: #EAEFFE;
   --color-foreground: #32275E;
   --color-card: #FFFFFF;
@@ -51,6 +55,8 @@
 }
 
 :root {
+  --font-space-grotesk: "Space Grotesk Variable";
+  --font-jetbrains: "JetBrains Mono Variable";
   /* Bright Dashboard Background */
   --background: #EAEFFE;
   --foreground: #32275E;

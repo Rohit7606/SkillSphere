@@ -19,11 +19,11 @@ export function SuspendUserButton({ userId, currentStatus }: { userId: string, c
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Action failed');
-      
+
       toast.success(`User has been ${json.newStatus}.`);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
     } finally {
       setIsLoading(false);
     }
@@ -34,8 +34,8 @@ export function SuspendUserButton({ userId, currentStatus }: { userId: string, c
       onClick={handleToggle}
       disabled={isLoading}
       className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors disabled:opacity-50
-        ${isSuspended 
-          ? 'bg-color-success/10 text-color-success hover:bg-color-success/20' 
+        ${isSuspended
+          ? 'bg-color-success/10 text-color-success hover:bg-color-success/20'
           : 'bg-color-error/10 text-color-error hover:bg-color-error/20'}`}
     >
       {isLoading ? (

@@ -13,7 +13,7 @@ export function RaiseDisputeModal({ gigId, onClose }: { gigId: string; onClose: 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     try {
       const res = await fetch('/api/disputes', {
         method: 'POST',
@@ -22,12 +22,12 @@ export function RaiseDisputeModal({ gigId, onClose }: { gigId: string; onClose: 
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to raise dispute');
-      
+
       toast.success('Dispute raised successfully. An admin will review it.');
       router.refresh();
       onClose();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -45,7 +45,7 @@ export function RaiseDisputeModal({ gigId, onClose }: { gigId: string; onClose: 
             <X className="h-5 w-5" />
           </button>
         </div>
-        
+
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div>
             <label className="block text-sm font-medium text-foreground mb-1">
@@ -61,11 +61,11 @@ export function RaiseDisputeModal({ gigId, onClose }: { gigId: string; onClose: 
               placeholder="Please explain the issue in detail. Minimum 20 characters."
             />
           </div>
-          
+
           <div className="bg-color-error/10 text-color-error text-xs p-3 rounded-md border border-color-error/20">
-            <strong>Warning:</strong> Raising a dispute freezes all associated escrow payments until an admin mediates the resolution. Abuse of this system will result in account suspension.
+            <strong>Warning:</strong> A dispute flags this gig for review. No money moves.
           </div>
-          
+
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"

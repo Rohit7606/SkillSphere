@@ -10,7 +10,8 @@ export async function GET(req: Request) {
     if (!clerkId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const [dbUser] = await db.select().from(users).where(eq(users.clerkId, clerkId));
-    if (!dbUser) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    if (!dbUser || dbUser.status !== 'active')
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
     const userNotifications = await db
       .select()
@@ -20,8 +21,8 @@ export async function GET(req: Request) {
       .limit(20);
 
     return NextResponse.json({ data: userNotifications });
-  } catch (error: any) {
-    console.error('[NOTIFICATIONS_GET_ERROR]', error);
+  } catch (error) {
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

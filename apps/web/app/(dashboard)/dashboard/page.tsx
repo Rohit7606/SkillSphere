@@ -9,13 +9,13 @@ import Link from 'next/link';
 
 export default async function DashboardOverview() {
   const { userId: clerkId } = await auth();
-  
+
   // Real Data Fetching (The Builder)
   let activeGigsCount = 0;
   let activeGigsTrend = 0;
   let financialMetric = 0;
   let financialTrend = 0;
-  let financialLabel = "Total Earnings";
+  let financialLabel = "Legacy records";
   let stat3Value: number | string = 4.9;
   let stat3Label = "Reputation";
   let stat3Sub = "Based on 34 reviews";
@@ -23,9 +23,9 @@ export default async function DashboardOverview() {
   let pendingEscrow = 0;
   let isDbConnected = false;
   let isClient = false;
-  
+
   // Real or mock recent activity
-  let recentActivities: any[] = [];
+  let recentActivities: {type:string;title:string;desc:string;time:string;icon:typeof Star;colorClasses:string}[] = [];
 
   try {
     if (clerkId) {
@@ -33,7 +33,7 @@ export default async function DashboardOverview() {
       if (dbUser) {
         const [clientData] = await db.select().from(clients).where(eq(clients.userId, dbUser.id));
         const [freelancerData] = await db.select().from(freelancers).where(eq(freelancers.userId, dbUser.id));
-        
+
         const now = new Date();
         const thirtyDaysAgo = new Date();
         thirtyDaysAgo.setDate(now.getDate() - 30);
@@ -42,8 +42,8 @@ export default async function DashboardOverview() {
 
         if (clientData && !freelancerData) {
           isClient = true;
-          financialLabel = "Total Spent";
-          
+          financialLabel = "Legacy records";
+
           // Live Database Sync for Clients
           const clientPayments = await db.select().from(payments).where(eq(payments.clientId, clientData.id));
           financialMetric = clientPayments.reduce((acc, curr) => acc + (curr.amount || 0), 0);
@@ -65,26 +65,26 @@ export default async function DashboardOverview() {
           const uniqueFreelancers = new Set(acceptedProposals.map(p => p.proposals.freelancerId));
           stat3Value = uniqueFreelancers.size;
           stat3Sub = `Across ${activeGigsCount} projects`;
-          
+
           const recentProposals = await db.select({ title: gigs.title, date: proposals.createdAt }).from(proposals).innerJoin(gigs, eq(proposals.gigId, gigs.id)).where(and(eq(gigs.clientId, clientData.id), eq(proposals.status, 'accepted'))).orderBy(desc(proposals.createdAt)).limit(3);
           const recentPaymentsList = await db.select({ status: payments.status, amount: payments.amount, date: payments.createdAt }).from(payments).where(eq(payments.clientId, clientData.id)).orderBy(desc(payments.createdAt)).limit(3);
-          
-          const acts: any[] = [];
+
+          const acts: (Omit<typeof recentActivities[number],"time"> & {time:Date})[] = [];
           recentProposals.forEach(p => acts.push({ type: 'proposal', title: 'Proposal Accepted', desc: p.title, time: p.date, icon: Briefcase, colorClasses: 'bg-accent-primary/10 text-accent-primary border-accent-primary/20 group-hover:text-accent-primary' }));
           recentPaymentsList.forEach(p => acts.push({ type: 'payment', title: `Payment ${p.status}`, desc: `₹${p.amount}`, time: p.date, icon: DollarSign, colorClasses: 'bg-success/10 text-success border-success/20 group-hover:text-success' }));
-          
+
           acts.sort((a, b) => new Date(b.time || 0).getTime() - new Date(a.time || 0).getTime());
           recentActivities = acts.slice(0, 4).map(a => ({ ...a, time: new Date(a.time).toLocaleDateString() }));
-          
+
           isDbConnected = true;
         } else if (freelancerData) {
           isDbConnected = true;
-          
+
           // Live Database Sync for Freelancers
           const freelancerPayments = await db.select().from(payments).where(eq(payments.freelancerId, freelancerData.id));
           financialMetric = freelancerPayments.filter(p => p.escrowStatus === 'released').reduce((acc, curr) => acc + (curr.amount || 0), 0);
           pendingEscrow = freelancerPayments.filter(p => p.escrowStatus === 'held').reduce((acc, curr) => acc + (curr.amount || 0), 0);
-          
+
           const currentMonthEarned = freelancerPayments.filter(p => p.escrowStatus === 'released' && new Date(p.createdAt || new Date()) >= thirtyDaysAgo).reduce((acc, curr) => acc + (curr.amount || 0), 0);
           const prevMonthEarned = freelancerPayments.filter(p => p.escrowStatus === 'released' && new Date(p.createdAt || new Date()) >= sixtyDaysAgo && new Date(p.createdAt || new Date()) < thirtyDaysAgo).reduce((acc, curr) => acc + (curr.amount || 0), 0);
           financialTrend = prevMonthEarned === 0 ? (currentMonthEarned > 0 ? 100 : 0) : Math.round(((currentMonthEarned - prevMonthEarned) / prevMonthEarned) * 100);
@@ -108,19 +108,19 @@ export default async function DashboardOverview() {
           const recentProposals = await db.select({ title: gigs.title, date: proposals.createdAt }).from(proposals).innerJoin(gigs, eq(proposals.gigId, gigs.id)).where(and(eq(proposals.freelancerId, freelancerData.id), eq(proposals.status, 'accepted'))).orderBy(desc(proposals.createdAt)).limit(3);
           const recentPaymentsList = await db.select({ status: payments.status, amount: payments.amount, date: payments.createdAt }).from(payments).where(eq(payments.freelancerId, freelancerData.id)).orderBy(desc(payments.createdAt)).limit(3);
           const recentReviewsQuery = await db.select({ rating: reviews.rating, comment: reviews.comment, date: reviews.createdAt }).from(reviews).where(eq(reviews.revieweeId, dbUser.id)).orderBy(desc(reviews.createdAt)).limit(3);
-          
-          const acts: any[] = [];
+
+          const acts: (Omit<typeof recentActivities[number],"time"> & {time:Date})[] = [];
           recentProposals.forEach(p => acts.push({ type: 'proposal', title: 'Proposal Accepted', desc: p.title, time: p.date, icon: Briefcase, colorClasses: 'bg-accent-primary/10 text-accent-primary border-accent-primary/20 group-hover:text-accent-primary' }));
           recentPaymentsList.forEach(p => acts.push({ type: 'payment', title: `Payment ${p.status}`, desc: `₹${p.amount}`, time: p.date, icon: DollarSign, colorClasses: 'bg-success/10 text-success border-success/20 group-hover:text-success' }));
           recentReviewsQuery.forEach(r => acts.push({ type: 'review', title: `${r.rating}-Star Review`, desc: `"${(r.comment || '').substring(0, 20)}..."`, time: r.date, icon: Star, colorClasses: 'bg-surface-hover text-foreground border-border group-hover:text-foreground' }));
-          
+
           acts.sort((a, b) => new Date(b.time || 0).getTime() - new Date(a.time || 0).getTime());
           recentActivities = acts.slice(0, 4).map(a => ({ ...a, time: new Date(a.time).toLocaleDateString() }));
         }
       }
     }
   } catch (error) {
-    console.error("Dashboard DB fetch failed, using mock data:", error);
+    console.error('Request failed');
   }
 
   return (
@@ -132,11 +132,11 @@ export default async function DashboardOverview() {
           <div className="absolute -top-[50%] -right-[10%] w-[70%] h-[150%] bg-white/10 blur-[100px] rounded-full rotate-12 group-hover:rotate-45 transition-transform duration-1000"></div>
           <div className="absolute -bottom-[50%] -left-[10%] w-[50%] h-[150%] bg-black/20 blur-[120px] rounded-full"></div>
         </div>
-        
+
         <div className="absolute -right-12 -bottom-12 opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-1000 pointer-events-none">
           <Home className="w-96 h-96 text-white" />
         </div>
-        
+
         <div className="relative z-10 w-full md:w-auto">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-4 text-white drop-shadow-md">
             <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-inner">
@@ -145,8 +145,8 @@ export default async function DashboardOverview() {
             Dashboard
           </h1>
           <p className="text-white/80 mt-4 max-w-xl text-lg font-medium leading-relaxed">
-            Welcome back! Track and manage your projects elegantly.
-            {isDbConnected && <span className="block text-sm text-white/60 mt-1">Live data synced securely from Supabase.</span>}
+            Review project activity and plan your next steps.
+            {isDbConnected && <span className="block text-sm text-white/60 mt-1">Activity reflects your workspace.</span>}
           </p>
         </div>
         <div className="relative z-10 hidden sm:flex items-center gap-3 w-full md:w-auto">
@@ -173,13 +173,13 @@ export default async function DashboardOverview() {
           <div className="mt-4 flex items-end gap-3 relative z-10">
             <div className="text-5xl font-black text-foreground tracking-tighter">{activeGigsCount}</div>
             <p className={`text-sm font-bold flex items-center gap-1 mb-1.5 ${activeGigsTrend >= 0 ? 'text-success' : 'text-red-500'}`}>
-              {activeGigsTrend >= 0 ? <ArrowUpRight className="w-4 h-4"/> : <ArrowUpRight className="w-4 h-4 rotate-90"/>} 
+              {activeGigsTrend >= 0 ? <ArrowUpRight className="w-4 h-4"/> : <ArrowUpRight className="w-4 h-4 rotate-90"/>}
               {Math.abs(activeGigsTrend)}%
             </p>
           </div>
           <p className="text-sm text-text-disabled font-medium mt-2 relative z-10">Month over Month</p>
         </div>
-        
+
         {/* KPI Card 2 */}
         <div className="bg-surface rounded-2xl p-7 hover:-translate-y-1 transition-transform shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-border flex flex-col justify-between min-h-[140px] relative overflow-hidden group">
           <div className="absolute -right-6 -top-6 w-24 h-24 bg-success/5 rounded-full blur-xl group-hover:bg-success/10 transition-colors"></div>
@@ -192,11 +192,11 @@ export default async function DashboardOverview() {
           <div className="mt-4 flex items-end gap-3 relative z-10">
             <div className="text-5xl font-black text-foreground tracking-tighter">₹{financialMetric.toLocaleString()}</div>
             <p className={`text-sm font-bold flex items-center gap-1 mb-1.5 ${financialTrend >= 0 ? 'text-success' : 'text-red-500'}`}>
-              {financialTrend >= 0 ? <ArrowUpRight className="w-4 h-4"/> : <ArrowUpRight className="w-4 h-4 rotate-90"/>} 
+              {financialTrend >= 0 ? <ArrowUpRight className="w-4 h-4"/> : <ArrowUpRight className="w-4 h-4 rotate-90"/>}
               {Math.abs(financialTrend)}%
             </p>
           </div>
-          <p className="text-sm text-text-disabled font-medium mt-2 relative z-10">Pending escrow: ₹{pendingEscrow.toLocaleString()}</p>
+          <p className="text-sm text-text-disabled font-medium mt-2 relative z-10">Legacy entries (unverified): ₹{pendingEscrow.toLocaleString()}</p>
         </div>
 
         {/* KPI Card 3 */}
@@ -241,7 +241,7 @@ export default async function DashboardOverview() {
                 'message': '/dashboard/messages',
                 'review': '/dashboard/reviews'
               };
-              
+
               return (
                 <Link key={i} href={routeMap[act.type] || '/dashboard'} className="flex items-start gap-4 group cursor-pointer">
                   <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border group-hover:scale-110 transition-transform ${act.colorClasses.split(' ').slice(0,3).join(' ')}`}>
@@ -256,7 +256,7 @@ export default async function DashboardOverview() {
               );
             })}
           </div>
-          
+
           <Link href="/dashboard/analytics" className="w-full mt-4 py-3 rounded-xl border border-border bg-background text-foreground font-bold hover:bg-surface-hover transition-colors flex justify-center items-center">
             View All Activity
           </Link>

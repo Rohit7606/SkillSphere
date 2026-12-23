@@ -12,7 +12,7 @@ export default function DashboardError({
 }) {
   useEffect(() => {
     // Log the error to an error reporting service
-    console.error(error);
+    console.error('Request failed');
   }, [error]);
 
   return (
@@ -23,7 +23,7 @@ export default function DashboardError({
         </div>
         <h2 className="text-2xl font-bold text-foreground mb-3">Something went wrong</h2>
         <p className="text-text-secondary mb-8 leading-relaxed">
-          We encountered an unexpected issue while loading your workspace. Don't worry, your data is safe.
+          We encountered an unexpected issue while loading your workspace.
         </p>
         <button
           onClick={() => reset()}

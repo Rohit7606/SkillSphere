@@ -49,8 +49,8 @@ export function SubmitProposalModal({ gigId, gigBudget }: SubmitProposalModalPro
       toast.success('Proposal submitted successfully!');
       setOpen(false);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -62,18 +62,18 @@ export function SubmitProposalModal({ gigId, gigBudget }: SubmitProposalModalPro
         <Send className="h-4 w-4" />
         Submit Proposal
       </DialogTrigger>
-      
+
       <DialogContent className="sm:max-w-xl bg-card border-2 border-border shadow-xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-foreground">Submit Proposal</DialogTitle>
         </DialogHeader>
-        
+
         <form onSubmit={handleSubmit} className="space-y-6 mt-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-semibold text-foreground">Bid Amount (₹)</label>
-              <input 
-                type="number" 
+              <input
+                type="number"
                 required
                 min={1}
                 value={bidAmount}
@@ -83,8 +83,8 @@ export function SubmitProposalModal({ gigId, gigBudget }: SubmitProposalModalPro
             </div>
             <div className="space-y-2">
               <label className="text-sm font-semibold text-foreground">Delivery Time (Days)</label>
-              <input 
-                type="number" 
+              <input
+                type="number"
                 required
                 min={1}
                 value={deliveryDays}
@@ -96,7 +96,7 @@ export function SubmitProposalModal({ gigId, gigBudget }: SubmitProposalModalPro
 
           <div className="space-y-2">
             <label className="text-sm font-semibold text-foreground">Cover Letter / Proposal</label>
-            <textarea 
+            <textarea
               required
               rows={6}
               placeholder="Why are you the best fit for this project? (Min 20 characters)"
@@ -108,15 +108,15 @@ export function SubmitProposalModal({ gigId, gigBudget }: SubmitProposalModalPro
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-border mt-6">
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={() => setOpen(false)}
               className="px-5 py-2.5 text-foreground hover:bg-muted rounded-md transition-colors font-semibold"
             >
               Cancel
             </button>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting || description.length < 20}
               className="bg-accent-primary text-white px-6 py-2.5 rounded-md font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md"
             >
