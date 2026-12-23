@@ -142,11 +142,11 @@ All three workspaces built and 12 automated tests passed locally on 23 December 
 | `npm test` | Ranking, role checks, proposal selection, messages, checkout, milestones and local sockets |
 | `npm run build` | Next.js production build and both TypeScript packages |
 
-[CI configuration](.github/workflows/verify.yml) · [Architecture and data model](docs/ARCHITECTURE.md) · [Checkout boundaries](docs/PAYMENTS.md)
+[GitHub Actions runs](https://github.com/Rohit7606/SkillSphere/actions/workflows/verify.yml) · [CI configuration](.github/workflows/verify.yml) · [Architecture and data model](docs/ARCHITECTURE.md) · [Checkout boundaries](docs/PAYMENTS.md)
 
 ### Integration scope
 
-- Provider availability, private deployed pages and hosted CI for this revision remain unverified.
+- The automated checks use sample accounts and simulated provider responses. Signed-in pages and external services need separate checks in the deployed environment.
 - Search uses text and location filters. It does not calculate geographic distance.
 - Reputation is a stored field. A new review does not guarantee an immediate ranking change.
 - Booking confirmation records a decision. It does not provision a video call.
