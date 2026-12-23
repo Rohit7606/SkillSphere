@@ -1,22 +1,17 @@
+import {activeAdmin} from '../../../lib/admin'
 import React from 'react';
 import { db } from '../../../lib/db';
 import { users, freelancers, gigs, payments } from '../../../lib/db/schema';
 import { eq, sql } from 'drizzle-orm';
 import { auth } from '@clerk/nextjs/server';
 import { notFound, redirect } from 'next/navigation';
-import { Users, Briefcase, CreditCard, TrendingUp, ShieldAlert, BarChart4 } from 'lucide-react';
+import { Users, Briefcase, CreditCard, ShieldAlert, BarChart4 } from 'lucide-react';
 
 export default async function AdminDashboardPage() {
   const { userId: clerkId, sessionClaims } = await auth();
   if (!clerkId) redirect('/login');
 
-  // RBAC check: In a real app we'd verify sessionClaims?.metadata?.role === 'admin'
-  // But for this demo, we'll just check if the user is in the DB
-  const [dbUser] = await db.select().from(users).where(eq(users.clerkId, clerkId));
-  if (!dbUser) notFound();
-
-  // For demo MVP, we let any authenticated user view the admin dashboard if they navigate there.
-  // In production, you would enforce the 'admin' role here and in middleware.
+  if(!await activeAdmin()) notFound()
 
   // Fetch stats concurrently
   const [
@@ -27,7 +22,7 @@ export default async function AdminDashboardPage() {
   ] = await Promise.all([
     db.select({ totalUsers: sql<number>`count(*)` }).from(users),
     db.select({ totalFreelancers: sql<number>`count(*)` }).from(freelancers),
-    db.select({ 
+    db.select({
       totalGigs: sql<number>`count(*)`,
       completedGigs: sql<number>`sum(case when status = 'completed' then 1 else 0 end)`
     }).from(gigs),
@@ -47,14 +42,14 @@ export default async function AdminDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-surface border border-border rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-text-secondary">Platform Revenue (10%)</h3>
+            <h3 className="text-sm font-medium text-text-secondary">Illustrative fee (10% of legacy records)</h3>
             <div className="p-2 bg-accent-primary/10 rounded-md">
               <CreditCard className="h-4 w-4 text-accent-primary" />
             </div>
           </div>
-          <div className="text-3xl font-bold text-foreground">${platformRevenue.toLocaleString()}</div>
+          <div className="text-3xl font-bold text-foreground">₹{platformRevenue.toLocaleString()}</div>
           <p className="text-xs text-color-success mt-2 flex items-center gap-1">
-            <TrendingUp className="h-3 w-3" /> +12% from last month
+            Unverified historical amounts
           </p>
         </div>
 

@@ -1,76 +1,59 @@
 import express from 'express';
-import http from 'http';
+import http from 'node:http';
+import { randomUUID } from 'node:crypto';
 import { Server } from 'socket.io';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import path from 'path';
+import 'dotenv/config';
 
-// Load .env from root
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
-
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
-  cors: {
-    origin: '*', // We'll restrict this to the web app URL in production
-    methods: ['GET', 'POST']
-  }
-});
-
-app.use(cors());
-app.use(express.json());
-
-app.get('/health', (req, res) => {
-  res.json({ status: 'healthy', service: 'SkillSphere Realtime Engine' });
-});
-
-// REST API for Next.js to trigger notifications
-app.post('/api/notify', (req, res) => {
-  const { targetClerkId, notification } = req.body;
-  if (!targetClerkId || !notification) {
-    return res.status(400).json({ error: 'Missing targetClerkId or notification' });
-  }
-  
-  // Emit to the specific user's private room
-  io.to(targetClerkId).emit('new_notification', notification);
-  res.json({ success: true, delivered: true });
-});
-
-// Socket.io Connection Logic
-io.on('connection', (socket) => {
-  console.log('Client connected:', socket.id);
-  
-  // Join private user room for notifications if clerkId is provided
-  const clerkId = socket.handshake.query.clerkId as string;
-  if (clerkId) {
-    socket.join(clerkId);
-    console.log(`User joined private room: ${clerkId}`);
-  }
-
-  socket.on('join_room', (data) => {
-    socket.join(data.gigId);
-    console.log(`User joined room: ${data.gigId}`);
+export function realtime(origin: string, secret: string) {
+  if (!origin || !secret || new URL(origin).origin !== origin)
+    throw Error('Configure WEB_ORIGIN and REALTIME_SECRET');
+  const app = express(),
+    server = http.createServer(app);
+  const io = new Server(server, {
+    cors: { origin },
+    allowRequest: (req, done) => done(null, req.headers.origin === origin),
   });
-
-  socket.on('send_message', (data) => {
-    io.to(data.gigId).emit('receive_message', data);
+  const tickets = new Map<string, string>();
+  app.get('/health', (_, res) => {
+    res.json({ status: 'healthy' });
   });
-
-  socket.on('typing_start', (data) => {
-    socket.to(data.gigId).emit('typing_start', data);
+  app.use(express.json({ limit: '4kb' }));
+  app.post(['/ticket', '/notify'], (req, res) => {
+    if (req.get('authorization') !== 'Bearer ' + secret) {
+      res.sendStatus(403);
+      return;
+    }
+    const user = req.body?.user;
+    if (typeof user !== 'string' || !user) {
+      res.sendStatus(400);
+      return;
+    }
+    if (req.path === '/ticket') {
+      const ticket = randomUUID();
+      tickets.set(ticket, user);
+      setTimeout(() => tickets.delete(ticket), 15000).unref();
+      res.set('Cache-Control', 'no-store').json({ ticket });
+    } else {
+      io.to('user:' + user).emit('refresh');
+      res.sendStatus(202);
+    }
   });
-
-  socket.on('typing_stop', (data) => {
-    socket.to(data.gigId).emit('typing_stop', data);
+  io.use((socket, next) => {
+    const ticket = socket.handshake.auth.ticket;
+    const user = tickets.get(ticket);
+    if (!user) return next(Error('Sign in again'));
+    tickets.delete(ticket);
+    socket.data.user = user;
+    next();
   });
-
-  socket.on('disconnect', () => {
-    console.log('Client disconnected:', socket.id);
+  io.on('connection', (socket) => {
+    socket.join('user:' + socket.data.user);
+    // No browser-controlled room names, events or chat payloads.
   });
-});
-
-const PORT = process.env.PORT || 3001;
-
-server.listen(PORT, () => {
-  console.log(`🚀 SkillSphere Socket Server running on port ${PORT}`);
-});
+  return { server, io };
+}
+if (require.main === module) {
+  const origin =
+    process.env.WEB_ORIGIN || (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : '');
+  realtime(origin, process.env.REALTIME_SECRET || '').server.listen(Number(process.env.PORT || 3001));
+}

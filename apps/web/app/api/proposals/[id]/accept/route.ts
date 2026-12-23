@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { db } from '../../../../../lib/db';
-import { proposals, gigs, users, clients, freelancers, payments } from '../../../../../lib/db/schema';
+import { proposals, gigs, users, clients, freelancers } from '../../../../../lib/db/schema';
 import { sendNotification } from '../../../../../lib/notifications';
 import { eq, and } from 'drizzle-orm';
 
@@ -38,34 +38,46 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     if (gig.status !== 'open') {
-      return NextResponse.json({ error: 'Gig is not open for new proposals' }, { status: 400 });
+      return NextResponse.json({ error: 'Gig is not open for new proposals' }, { status: 409 });
     }
 
-    // Update proposal status to accepted
-    await db.update(proposals)
-      .set({ status: 'accepted' })
-      .where(eq(proposals.id, proposal.id));
-
-    // Gig status will be updated to 'in_progress' when the client funds the escrow via Razorpay
-
-    // Reject all other proposals for this gig
-    // Optional, but good practice
-    // await db.update(proposals).set({ status: 'rejected' }).where(and(eq(proposals.gigId, gig.id), not(eq(proposals.id, proposal.id))));
-
+    if (dbUser.role !== 'client' || dbUser.status !== 'active')
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const won = await db.transaction(async (tx) => {
+      const [locked] = await tx.select().from(gigs).where(eq(gigs.id, gig.id)).for('update');
+      if (locked?.status !== 'open') return false;
+      const existing = await tx
+        .select()
+        .from(proposals)
+        .where(and(eq(proposals.gigId, gig.id), eq(proposals.status, 'accepted')));
+      if (existing.length) return false;
+      const rows = await tx
+        .update(proposals)
+        .set({ status: 'accepted' })
+        .where(and(eq(proposals.id, id), eq(proposals.status, 'pending')))
+        .returning();
+      if (!rows.length) return false;
+      await tx.update(gigs).set({ status: 'in_progress' }).where(eq(gigs.id, gig.id));
+      return true;
+    });
+    if (!won) return NextResponse.json({ error: 'Proposal no longer available' }, { status: 409 });
     // Trigger Notification to Freelancer
-    const [freelancer] = await db.select().from(freelancers).where(eq(freelancers.id, proposal.freelancerId));
+    const [freelancer] = await db
+      .select()
+      .from(freelancers)
+      .where(eq(freelancers.id, proposal.freelancerId));
     if (freelancer) {
       await sendNotification({
         userId: freelancer.userId,
         type: 'proposal_accepted',
         message: `Congratulations! Your proposal for "${gig.title}" has been accepted.`,
-        link: `/dashboard/gigs/${gig.id}`
+        link: `/dashboard/gigs/${gig.id}`,
       });
     }
 
     return NextResponse.json({ success: true, message: 'Proposal accepted' });
-  } catch (error: any) {
-    console.error('[PROPOSAL_ACCEPT_ERROR]', error);
+  } catch (error) {
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

@@ -3,12 +3,12 @@
 import React, { useState, useMemo } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-export function RevenueChart({ 
-  title = "Revenue Analytics", 
+export function RevenueChart({
+  title = "Revenue Analytics",
   subtitle = "Income velocity over time",
-  isClient = false 
-}: { 
-  title?: string; 
+  isClient = false
+}: {
+  title?: string;
   subtitle?: string;
   isClient?: boolean;
 }) {
@@ -49,14 +49,14 @@ export function RevenueChart({
     <div className="md:col-span-2 xl:col-span-3 bg-surface rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-border min-h-[450px] flex flex-col relative overflow-hidden">
       <div className="flex justify-between items-center mb-8 relative z-10">
         <div>
-          <h3 className="text-2xl font-bold text-foreground">{title}</h3>
+          <h3 className="text-2xl font-bold text-foreground">{title} · Sample data</h3>
           <p className="text-sm text-text-secondary mt-1">
-            {period === '6M' ? (isClient ? 'Spending over the past 6 months' : 'Income velocity over the past 6 months') : 
-             period === '1Y' ? (isClient ? 'Monthly spend for this year' : 'Monthly income for this year') : 
+            {period === '6M' ? (isClient ? 'Spending over the past 6 months' : 'Income velocity over the past 6 months') :
+             period === '1Y' ? (isClient ? 'Monthly spend for this year' : 'Monthly income for this year') :
              (isClient ? 'Year-over-year spending' : 'Year-over-year growth')}
           </p>
         </div>
-        <select 
+        <select
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
           className="bg-background border border-border text-foreground text-sm rounded-xl focus:ring-2 focus:ring-accent-primary focus:border-accent-primary block pl-4 pr-10 py-2.5 outline-none font-bold transition-all cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:16px_16px] bg-[position:right_12px_center] bg-no-repeat"
@@ -66,17 +66,17 @@ export function RevenueChart({
           <option value="ALL">All Time</option>
         </select>
       </div>
-      
+
       <div className="w-full h-[350px] mt-4 relative z-10">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#333" opacity={0.2} />
-            <XAxis 
-              dataKey="name" 
-              stroke="#888888" 
-              fontSize={12} 
-              tickLine={false} 
-              axisLine={false} 
+            <XAxis
+              dataKey="name"
+              stroke="#888888"
+              fontSize={12}
+              tickLine={false}
+              axisLine={false}
             />
             <YAxis
               stroke="#888888"
@@ -85,7 +85,7 @@ export function RevenueChart({
               axisLine={false}
               tickFormatter={(value) => `₹${value}`}
             />
-            <Tooltip 
+            <Tooltip
               cursor={{ fill: 'rgba(99, 102, 241, 0.1)' }}
               contentStyle={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--foreground)' }}
               itemStyle={{ color: 'var(--foreground)' }}

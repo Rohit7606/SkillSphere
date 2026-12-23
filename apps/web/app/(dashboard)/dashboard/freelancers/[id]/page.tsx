@@ -6,7 +6,7 @@ import { eq, desc } from 'drizzle-orm';
 import { notFound } from 'next/navigation';
 import { PublicProfileBento } from '../../../../../components/profile/public-profile-bento';
 
-export default async function FreelancerProfilePage({ params }: { params: { id: string } }) {
+export default async function FreelancerProfilePage({ params }: { params: Promise<{ id: string }> }) {
   noStore(); // Always fetch fresh data
   const { id } = await params;
 

@@ -15,9 +15,9 @@ interface Proposal {
   description: string;
   status: string;
   createdAt: Date;
-  freelancerEmail?: string;
+  freelancerEmail?: string|null;
   freelancerName?: string | null;
-  gigTitle?: string;
+  gigTitle?: string|null;
 }
 
 interface ProposalListProps {
@@ -34,11 +34,11 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
 
   // Filter proposals
   const filteredProposals = proposals.filter((p) => {
-    const matchesSearch = 
-      p.description?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    const matchesSearch =
+      p.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (p.freelancerEmail && p.freelancerEmail.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (p.gigTitle && p.gigTitle.toLowerCase().includes(searchQuery.toLowerCase()));
-      
+
     if (statusFilter === 'All Statuses') return matchesSearch;
     return matchesSearch && p.status.toLowerCase() === statusFilter.toLowerCase();
   });
@@ -50,16 +50,16 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
         method: 'POST',
       });
       const json = await res.json();
-      
+
       if (!res.ok) throw new Error(json.error || 'Failed to accept proposal');
-      
-      toast.success('Proposal accepted! Opening escrow...');
-      
+
+      toast.success('Proposal accepted.');
+
       // If it returns a razorpay order, you can open checkout here.
       // For this step, we just reload to show status change
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
     } finally {
       setProcessingId(null);
     }
@@ -72,13 +72,13 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
         method: 'POST',
       });
       const json = await res.json();
-      
+
       if (!res.ok) throw new Error(json.error || 'Failed to decline proposal');
-      
+
       toast.success('Proposal declined.');
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
     } finally {
       setProcessingId(null);
     }
@@ -98,17 +98,17 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div className="relative flex-1 w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-disabled" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={isClient ? "Search proposals by description or email..." : "Search proposals by description or gig title..."} 
+            placeholder={isClient ? "Search proposals by description or email..." : "Search proposals by description or gig title..."}
             className="w-full bg-surface border border-border rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-primary/50 transition-all shadow-sm hover:border-accent-primary/50"
           />
         </div>
-        
+
         <div className="relative w-full sm:w-auto shrink-0">
-          <select 
+          <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="appearance-none w-full sm:w-auto bg-surface border border-border rounded-xl pl-4 pr-10 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-accent-primary/50 shadow-sm cursor-pointer hover:border-accent-primary/50 transition-colors"
@@ -125,7 +125,7 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-foreground">{isClient ? 'Received Proposals' : 'Sent Proposals'} ({filteredProposals.length})</h3>
       </div>
-      
+
       {filteredProposals.length === 0 ? (
         <div className="bg-surface border border-border border-dashed rounded-xl p-8 text-center flex flex-col items-center justify-center min-h-[200px]">
           <Search className="h-8 w-8 text-text-disabled mb-3" />
@@ -136,10 +136,10 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
       <div className="grid gap-6">
         {filteredProposals.map((p) => (
           <div key={p.id} className="group relative bg-surface rounded-[2rem] p-8 border border-border shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(139,108,239,0.12)] transition-all duration-500 hover:-translate-y-1 overflow-hidden">
-            
+
             {/* Top Section */}
             <div className="flex flex-col md:flex-row justify-between items-start gap-6 relative z-10">
-              
+
               <div className="flex items-center gap-5">
                 {isClient ? (
                   <Link href={`/dashboard/freelancers/${p.freelancerId}`} className="flex items-center gap-5 hover:opacity-80 transition-opacity">
@@ -183,7 +183,7 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
                   </>
                 )}
               </div>
-              
+
               <div className="flex flex-row md:flex-col items-center md:items-end justify-between w-full md:w-auto gap-2">
                 <span className="text-4xl font-black text-foreground tracking-tighter">
                   ₹{p.bidAmount}
@@ -199,7 +199,7 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
                 </div>
               </div>
             </div>
-            
+
             {/* Description Bento Block */}
             <div className="mt-6 p-6 bg-background rounded-2xl border border-border shadow-inner relative z-10 group-hover:bg-accent-primary/[0.02] transition-colors duration-500">
               <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap font-medium">
@@ -209,15 +209,15 @@ export function ProposalList({ proposals, isClient, gigId }: ProposalListProps) 
 
             {isClient && p.status === 'pending' && (
               <div className="flex gap-4 mt-6 pt-6 border-t border-border/50 relative z-10">
-                <button 
+                <button
                   onClick={() => handleAccept(p.id)}
                   disabled={processingId !== null}
                   className="flex-1 bg-foreground hover:bg-accent-primary text-white font-bold py-3.5 rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 shadow-md hover:shadow-xl hover:-translate-y-0.5"
                 >
                   {processingId === p.id ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-5 w-5" />}
-                  Accept & Fund Escrow
+                  Accept proposal
                 </button>
-                <button 
+                <button
                   onClick={() => handleDecline(p.id)}
                   disabled={processingId !== null}
                   className="flex-1 bg-surface-hover hover:bg-color-error/10 border border-border hover:border-color-error/30 hover:text-color-error text-text-secondary font-bold py-3.5 rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"

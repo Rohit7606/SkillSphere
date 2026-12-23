@@ -20,7 +20,7 @@ export function BookMeetingModal({ freelancerId, freelancerName }: { freelancerI
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
+
     try {
       const startTime = new Date(`${date}T${time}:00`);
       // Default to 1 hour meeting
@@ -38,12 +38,12 @@ export function BookMeetingModal({ freelancerId, freelancerName }: { freelancerI
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to request meeting');
-      
+
       toast.success(`Meeting request sent to ${freelancerName}!`);
       setIsOpen(false);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -51,7 +51,7 @@ export function BookMeetingModal({ freelancerId, freelancerName }: { freelancerI
 
   return (
     <>
-      <button 
+      <button
         onClick={() => setIsOpen(true)}
         className="w-full flex items-center justify-center gap-2 px-6 py-2.5 bg-accent-primary hover:bg-accent-hover text-white font-semibold rounded-lg shadow-sm transition-all hover:shadow-md"
       >
@@ -71,7 +71,7 @@ export function BookMeetingModal({ freelancerId, freelancerName }: { freelancerI
                 <X className="h-5 w-5" />
               </button>
             </div>
-            
+
             <form onSubmit={handleSubmit} className="p-4 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -114,7 +114,7 @@ export function BookMeetingModal({ freelancerId, freelancerName }: { freelancerI
                   placeholder="What would you like to discuss?"
                 />
               </div>
-              
+
               <div className="flex justify-end gap-2 pt-2 border-t border-border mt-4">
                 <button
                   type="button"

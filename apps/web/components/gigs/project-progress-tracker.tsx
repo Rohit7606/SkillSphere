@@ -7,14 +7,14 @@ import { toast } from 'sonner';
 
 import { CreateMilestoneModal } from './create-milestone-modal';
 
-export function ProjectProgressTracker({ 
-  gigId, 
-  milestones, 
-  isClient 
-}: { 
-  gigId: string, 
-  milestones: any[], 
-  isClient: boolean 
+export function ProjectProgressTracker({
+  gigId,
+  milestones,
+  isClient
+}: {
+  gigId: string,
+  milestones: import("../../lib/db/schema").Milestone[],
+  isClient: boolean
 }) {
   const router = useRouter();
   const [isUpdating, setIsUpdating] = useState(false);
@@ -51,8 +51,8 @@ export function ProjectProgressTracker({
 
       toast.success('Milestone updated successfully');
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
     } finally {
       setIsUpdating(false);
     }
@@ -76,7 +76,7 @@ export function ProjectProgressTracker({
       </div>
 
       <div className="relative h-2 w-full bg-surface-hover rounded-full overflow-hidden">
-        <div 
+        <div
           className="absolute inset-y-0 left-0 bg-accent-primary transition-all duration-1000 ease-out"
           style={{ width: `${progressPercent}%` }}
         />
@@ -103,9 +103,9 @@ export function ProjectProgressTracker({
               <div className="text-sm font-medium bg-surface-hover px-3 py-1 rounded-full border border-border">
                 ₹{milestone.amount}
               </div>
-              
+
               {!isClient && milestone.status === 'pending' && (
-                <button 
+                <button
                   disabled={isUpdating}
                   onClick={() => handleUpdateMilestone(milestone.id, 'submitted')}
                   className="flex items-center gap-1 px-3 py-1 bg-accent-primary text-white rounded-md text-sm font-medium hover:bg-accent-primary/90 transition-colors disabled:opacity-50"
@@ -115,7 +115,7 @@ export function ProjectProgressTracker({
               )}
 
               {isClient && milestone.status === 'submitted' && (
-                <button 
+                <button
                   disabled={isUpdating}
                   onClick={() => handleUpdateMilestone(milestone.id, 'completed')}
                   className="flex items-center gap-1 px-3 py-1 bg-success text-white rounded-md text-sm font-medium hover:bg-success/90 transition-colors disabled:opacity-50"
@@ -133,7 +133,7 @@ export function ProjectProgressTracker({
           </div>
         ))}
       </div>
-      
+
       {isClient && (
         <div className="pt-4 border-t border-border">
           <CreateMilestoneModal gigId={gigId} />

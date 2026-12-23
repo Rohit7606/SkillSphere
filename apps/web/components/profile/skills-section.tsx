@@ -15,10 +15,6 @@ export function SkillsSection({ skills: initialSkills }: SkillsSectionProps) {
   const [isSaving, setIsSaving] = useState(false);
   const router = useRouter();
 
-  React.useEffect(() => {
-    setSkills(initialSkills || []);
-  }, [initialSkills]);
-
   const saveSkills = useCallback(async (newSkills: string[]) => {
     setIsSaving(true);
     try {
@@ -34,9 +30,9 @@ export function SkillsSection({ skills: initialSkills }: SkillsSectionProps) {
       console.log('[SkillsSection] Saved successfully:', data);
       toast.success("Skills updated!");
       router.refresh();
-    } catch (err: any) {
-      console.error('[SkillsSection] Save failed:', err);
-      toast.error(err.message || "Failed to save skills.");
+    } catch (err) {
+      console.error('Request failed');
+      toast.error((err instanceof Error ? err.message : 'Request failed') || "Failed to save skills.");
       setSkills(initialSkills || []); // Revert to server state
     } finally {
       setIsSaving(false);
@@ -72,12 +68,12 @@ export function SkillsSection({ skills: initialSkills }: SkillsSectionProps) {
 
       <div className="flex flex-wrap gap-2 mb-6">
         {skills.map((skill) => (
-          <div 
+          <div
             key={skill}
             className={`flex items-center gap-1.5 px-3 py-1.5 bg-surface-hover border border-border rounded-full text-sm font-medium text-foreground transition-colors ${isSaving ? 'opacity-70 pointer-events-none' : 'hover:border-accent-primary/50 group'}`}
           >
             {skill}
-            <button 
+            <button
               onClick={() => removeSkill(skill)}
               disabled={isSaving}
               className="text-text-disabled hover:text-color-error transition-colors ml-1"
@@ -92,7 +88,7 @@ export function SkillsSection({ skills: initialSkills }: SkillsSectionProps) {
       </div>
 
       <form onSubmit={handleAddSkill} className="flex gap-2">
-        <input 
+        <input
           type="text"
           value={newSkill}
           onChange={(e) => setNewSkill(e.target.value)}
@@ -100,7 +96,7 @@ export function SkillsSection({ skills: initialSkills }: SkillsSectionProps) {
           placeholder="Add a new skill (e.g. React, Python)"
           className="flex-1 bg-surface-hover border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-accent-primary transition-colors disabled:opacity-50"
         />
-        <button 
+        <button
           type="submit"
           disabled={!newSkill.trim() || isSaving}
           className="bg-surface-hover border border-border text-foreground p-2 rounded-md hover:bg-border transition-colors disabled:opacity-50 flex items-center justify-center min-w-[36px]"
@@ -111,4 +107,3 @@ export function SkillsSection({ skills: initialSkills }: SkillsSectionProps) {
     </div>
   );
 }
-

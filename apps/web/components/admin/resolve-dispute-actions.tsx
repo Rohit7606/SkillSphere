@@ -19,11 +19,11 @@ export function ResolveDisputeActions({ disputeId }: { disputeId: string }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to resolve');
-      
+
       toast.success('Dispute resolved successfully!');
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error((err instanceof Error ? err.message : 'Request failed'));
       setIsResolving(null);
     }
   };
@@ -33,7 +33,7 @@ export function ResolveDisputeActions({ disputeId }: { disputeId: string }) {
       <button
         onClick={() => handleResolve('resolved_client')}
         disabled={isResolving !== null}
-        title="Refund Client"
+        title="Decide for client"
         className="p-1.5 bg-surface-hover hover:bg-color-error/10 text-text-secondary hover:text-color-error rounded-md transition-colors disabled:opacity-50"
       >
         {isResolving === 'resolved_client' ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
@@ -42,7 +42,7 @@ export function ResolveDisputeActions({ disputeId }: { disputeId: string }) {
       <button
         onClick={() => handleResolve('resolved_freelancer')}
         disabled={isResolving !== null}
-        title="Release to Freelancer"
+        title="Decide for freelancer"
         className="p-1.5 bg-surface-hover hover:bg-color-success/10 text-text-secondary hover:text-color-success rounded-md transition-colors disabled:opacity-50"
       >
         {isResolving === 'resolved_freelancer' ? <Loader2 className="h-4 w-4 animate-spin" /> : <DollarSign className="h-4 w-4" />}

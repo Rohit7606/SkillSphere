@@ -8,8 +8,15 @@
     "server"
   ],
   "scripts": {
-    "dev": "npx concurrently \"npm run dev --workspace=web\" \"npm run dev --workspace=@skillsphere/server\"",
+    "dev": "concurrently \"npm run dev -w web\" \"npm run dev -w @skillsphere/server\"",
     "build": "npm run build --workspaces",
-    "lint": "npm run lint --workspaces"
+    "lint": "npm run lint -w web",
+    "typecheck": "tsc -p apps/web --noEmit && tsc -p server --noEmit && tsc -p packages/shared --noEmit",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2"
   }
 }

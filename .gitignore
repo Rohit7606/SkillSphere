@@ -74,3 +74,7 @@ Github Images/
 assets/
 .tmp/
 PROJECT_REPORT.md
+!docs/assets/
+!docs/assets/**
+!.env.example
+/floorplan/

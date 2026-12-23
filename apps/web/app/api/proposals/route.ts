@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 const proposalSchema = z.object({
   gigId: z.string().uuid(),
-  bidAmount: z.number().positive(),
+  bidAmount: z.number().positive().int(),
   deliveryDays: z.number().positive().int(),
   description: z.string().min(20).max(1000),
 });
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
     // Verify user is a freelancer
     const [freelancer] = await db.select().from(freelancers).where(eq(freelancers.userId, dbUser.id));
-    if (!freelancer) {
+    if (!freelancer || dbUser.role !== 'freelancer' || dbUser.status !== 'active') {
       return NextResponse.json({ error: 'Only freelancers can submit proposals' }, { status: 403 });
     }
 
@@ -44,30 +44,33 @@ export async function POST(req: Request) {
     const existingProposals = await db
       .select()
       .from(proposals)
-      .where(and(
-        eq(proposals.gigId, validatedData.gigId), 
-        eq(proposals.freelancerId, freelancer.id)
-      ));
-      
+      .where(and(eq(proposals.gigId, validatedData.gigId), eq(proposals.freelancerId, freelancer.id)));
+
     if (existingProposals.length > 0) {
-      return NextResponse.json({ error: 'You have already submitted a proposal for this gig' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'You have already submitted a proposal for this gig' },
+        { status: 400 },
+      );
     }
 
     // Insert proposal
-    const [newProposal] = await db.insert(proposals).values({
-      gigId: validatedData.gigId,
-      freelancerId: freelancer.id,
-      bidAmount: validatedData.bidAmount,
-      deliveryDays: validatedData.deliveryDays,
-      description: validatedData.description,
-      status: 'pending',
-    }).returning();
+    const [newProposal] = await db
+      .insert(proposals)
+      .values({
+        gigId: validatedData.gigId,
+        freelancerId: freelancer.id,
+        bidAmount: validatedData.bidAmount,
+        deliveryDays: validatedData.deliveryDays,
+        description: validatedData.description,
+        status: 'pending',
+      })
+      .returning();
 
     return NextResponse.json({ data: newProposal, error: null }, { status: 201 });
-  } catch (error: any) {
-    console.error('[PROPOSAL_SUBMIT_ERROR]', error);
+  } catch (error) {
+    console.error('Request failed');
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: (error as any).errors[0].message }, { status: 400 });
+      return NextResponse.json({ error: error.issues[0].message }, { status: 400 });
     }
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }

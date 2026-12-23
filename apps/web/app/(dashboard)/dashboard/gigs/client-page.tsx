@@ -36,7 +36,7 @@ export function GigsClientPage({ isClientRole }: { isClientRole: boolean }) {
             Gigs
           </h1>
           <p className="text-white/80 mt-4 max-w-xl text-lg font-medium leading-relaxed">
-            Manage your active, pending, and completed gigs elegantly.
+            Browse briefs, budgets and project status.
           </p>
         </div>
         {isClientRole && (

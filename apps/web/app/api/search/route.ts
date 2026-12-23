@@ -1,3 +1,4 @@
+import {auth} from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server';
 import { db } from '../../../lib/db';
 import { gigs, clients, users } from '../../../lib/db/schema';
@@ -13,10 +14,11 @@ const searchSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    if(!(await auth()).userId)return NextResponse.json({error:'Unauthorized'},{status:401})
     const body = await req.json();
     const { query, minBudget, maxBudget, location } = searchSchema.parse(body);
 
-    let conditions = [eq(gigs.status, 'open')];
+    const conditions = [eq(gigs.status, 'open')];
 
     // Filter by text search (Title or Description)
     if (query.trim() !== '') {
@@ -24,7 +26,7 @@ export async function POST(req: Request) {
         or(
           ilike(gigs.title, `%${query}%`),
           ilike(gigs.description, `%${query}%`)
-        ) as any
+        )!
       );
     }
 
@@ -51,7 +53,7 @@ export async function POST(req: Request) {
         location: gigs.location,
         createdAt: gigs.createdAt,
         clientCompany: clients.company,
-        clientEmail: users.email,
+
         clientName: users.name
       })
       .from(gigs)
@@ -62,8 +64,8 @@ export async function POST(req: Request) {
       .limit(50);
 
     return NextResponse.json({ data: results, error: null });
-  } catch (error: any) {
-    console.error('[SEARCH_API_ERROR]', error);
+  } catch (error) {
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

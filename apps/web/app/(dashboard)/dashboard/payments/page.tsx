@@ -17,7 +17,7 @@ export default async function PaymentsPage() {
   const [freelancer] = await db.select().from(freelancers).where(eq(freelancers.userId, dbUser.id));
   const [client] = await db.select().from(clients).where(eq(clients.userId, dbUser.id));
 
-  let fetchedPayments: any[] = [];
+  let fetchedPayments: React.ComponentProps<typeof DownloadCsvButton>["data"] = [];
   let isClient = false;
 
   if (client) {
@@ -31,7 +31,7 @@ export default async function PaymentsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
+
       {/* Premium Header */}
       <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-accent-primary via-[#7256D6] to-foreground p-10 shadow-2xl group border border-white/10 flex flex-col md:flex-row justify-between items-center gap-6">
         {/* Animated Background Mesh/Gradients */}
@@ -39,11 +39,11 @@ export default async function PaymentsPage() {
           <div className="absolute -top-[50%] -right-[10%] w-[70%] h-[150%] bg-white/10 blur-[100px] rounded-full rotate-12 group-hover:rotate-45 transition-transform duration-1000"></div>
           <div className="absolute -bottom-[50%] -left-[10%] w-[50%] h-[150%] bg-black/20 blur-[120px] rounded-full"></div>
         </div>
-        
+
         <div className="absolute -right-12 -bottom-12 opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-1000 pointer-events-none">
           <ShieldCheck className="w-96 h-96 text-white" />
         </div>
-        
+
         <div className="relative z-10 w-full md:w-auto">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-4 text-white drop-shadow-md">
             <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-inner">
@@ -52,13 +52,13 @@ export default async function PaymentsPage() {
             Financial Overview
           </h1>
           <p className="text-white/80 mt-4 max-w-xl text-lg font-medium leading-relaxed">
-            Manage your transactions, escrow funds, and active payment gateways securely.
+            Historical records only. Balances, releases and payments are unverified.
           </p>
         </div>
-          
+
           <div className="relative z-10 flex gap-4 w-full md:w-auto">
             <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 min-w-[200px] shadow-inner">
-              <div className="text-white/70 text-xs font-bold uppercase tracking-widest mb-1">Total {isClient ? 'Spent' : 'Earned'}</div>
+              <div className="text-white/70 text-xs font-bold uppercase tracking-widest mb-1">Legacy total (unverified)</div>
               <div className="text-4xl font-black text-white flex items-center">
                 ₹{displayPayments.filter(p => isClient ? true : p.escrowStatus === 'released').reduce((acc, curr) => acc + (curr.amount || 0), 0).toLocaleString()}
               </div>
@@ -72,12 +72,12 @@ export default async function PaymentsPage() {
           <h2 className="text-lg font-bold text-foreground">Transaction History</h2>
           <DownloadCsvButton data={displayPayments} />
         </div>
-        
+
         <div className="divide-y divide-border">
           {displayPayments.length === 0 ? (
             <div className="p-12 text-center text-text-secondary">No transactions found.</div>
           ) : (
-            displayPayments.map((payment: any, i: number) => (
+            displayPayments.map((payment, i: number) => (
               <div key={payment.id || i} className="p-6 flex items-center justify-between hover:bg-surface-hover/50 transition-colors group">
                 <div className="flex items-center gap-4">
                   <div className={`p-3 rounded-full ${
@@ -93,7 +93,7 @@ export default async function PaymentsPage() {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="text-right">
                   <div className={`font-bold text-xl ${
                     payment.type === 'credit' || !isClient ? 'text-success' : 'text-foreground'
@@ -103,11 +103,11 @@ export default async function PaymentsPage() {
                   <div className="mt-1">
                     {payment.escrowStatus === 'held' ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-500 border border-yellow-500/20">
-                        <ShieldCheck className="h-3 w-3" /> In Escrow
+                        <ShieldCheck className="h-3 w-3" /> Legacy record
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-500 border border-green-500/20">
-                        Released
+                        Unverified
                       </span>
                     )}
                   </div>

@@ -6,10 +6,11 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 
-export async function submitOnboarding(role: "client" | "freelancer", additionalData: any) {
+export async function submitOnboarding(role: "client" | "freelancer", additionalData: {company?:string;location?:string;bio?:string;skills?:string[];hourlyRate?:number}) {
   const { userId } = await auth();
   if (!userId) return { success: false, error: "Unauthorized" };
 
+  if(role!=="client" && role!=="freelancer")return {success:false,error:"Invalid role"};
   const user = await currentUser();
   const email = user?.primaryEmailAddress?.emailAddress || `${userId}@example.com`;
 
@@ -41,8 +42,8 @@ export async function submitOnboarding(role: "client" | "freelancer", additional
     }
 
     return { success: true };
-  } catch (err: any) {
-    console.error("Onboarding Error:", err);
-    return { success: false, error: err.message };
+  } catch (err) {
+    console.error('Request failed');
+    return { success: false, error: 'Request failed' };
   }
 }

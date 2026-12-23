@@ -1,3 +1,4 @@
+import {activeAdmin} from '@/lib/admin'
 import React from 'react';
 import { db } from '../../../../lib/db';
 import { users } from '../../../../lib/db/schema';
@@ -7,6 +8,7 @@ import { SuspendUserButton } from '../../../../components/admin/suspend-user-but
 import { Search } from 'lucide-react';
 
 export default async function AdminUsersPage() {
+  if(!await activeAdmin())return null
   const allUsers = await db.select().from(users).orderBy(desc(users.createdAt));
 
   return (
@@ -16,11 +18,11 @@ export default async function AdminUsersPage() {
           <h1 className="text-3xl font-bold tracking-tight text-foreground">User Management</h1>
           <p className="text-text-secondary mt-1">View, manage, and moderate platform users.</p>
         </div>
-        
+
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-text-disabled" />
-          <input 
-            type="text" 
+          <input
+            type="text"
             placeholder="Search users by email..."
             className="w-full pl-9 pr-4 py-2 bg-surface border border-border rounded-md text-sm focus:outline-none focus:border-accent-primary"
           />
@@ -71,7 +73,7 @@ export default async function AdminUsersPage() {
                   </td>
                 </tr>
               ))}
-              
+
               {allUsers.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-text-secondary">

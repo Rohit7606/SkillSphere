@@ -119,11 +119,8 @@ export default function SettingsPage() {
               <h2 className="text-2xl font-bold text-foreground mb-6">Billing & Payouts</h2>
               <div className="p-8 border border-dashed border-border rounded-2xl flex flex-col items-center justify-center text-center bg-background">
                 <CreditCard className="h-12 w-12 text-text-disabled mb-4" />
-                <h3 className="text-lg font-bold text-foreground">Connect Payment Gateway</h3>
-                <p className="text-text-secondary mt-2 max-w-md">You need to link your Razorpay or Stripe account to receive milestone payouts.</p>
-                <button className="mt-6 px-6 py-3 bg-accent-primary hover:bg-accent-secondary text-white font-bold rounded-xl shadow-sm transition-all">
-                  Connect Stripe
-                </button>
+                <h3 className="text-lg font-bold text-foreground">Test checkout only</h3>
+                <p className="text-text-secondary mt-2 max-w-md">The client can test checkout on a project with an accepted bid. SkillSphere cannot hold funds or send payouts.</p>
               </div>
             </div>
           )}

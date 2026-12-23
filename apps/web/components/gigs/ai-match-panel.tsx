@@ -7,55 +7,50 @@ import Link from 'next/link';
 
 export function AiMatchPanel({ gigId }: { gigId: string }) {
   const [isMatching, setIsMatching] = useState(false);
-  const [matches, setMatches] = useState<any[] | null>(null);
+  const [source,setSource] = useState("");
+  const [matches, setMatches] = useState<(import("../../lib/ranking").Candidate & {similarity?:number})[] | null>(null);
 
   const handleMatch = async () => {
     setIsMatching(true);
     setMatches(null);
-    
+
     try {
       const res = await fetch('/api/ai/match', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gigId })
       });
-      
+
       const json = await res.json();
-      
+
       if (!res.ok) {
         throw new Error(json.error || 'Failed to find matches');
       }
-      
-      // Simulate slight delay for dramatic effect if it returns too fast
-      setTimeout(() => {
-        setMatches(json.data.recommendations || []);
-        setIsMatching(false);
-        toast.success("AI Matching complete!");
-      }, 1500);
 
-    } catch (err: any) {
-      toast.error(err.message);
-      setIsMatching(false);
-    }
+      setMatches(json.data.recommendations);
+      setSource(json.data.source);
+    } catch {
+      toast.error('Recommendations unavailable. Please retry.');
+    } finally { setIsMatching(false); }
   };
 
   return (
     <div className="bg-surface border border-border rounded-xl overflow-hidden relative flex flex-col">
       {/* Decorative top border for AI components */}
       <div className="h-1 w-full bg-gradient-to-r from-transparent via-accent-primary to-transparent opacity-50" />
-      
+
       <div className="p-6 flex flex-col">
         <div className="flex items-center gap-2 mb-2">
           <Sparkles className="h-5 w-5 text-accent-primary" />
-          <h3 className="text-lg font-semibold text-foreground">AI Job Matching</h3>
+          <h3 className="text-lg font-semibold text-foreground">Freelancer recommendations</h3>
         </div>
         <p className="text-sm text-text-secondary mb-6">
-          Our HuggingFace semantic engine analyzes your gig description and finds the most compatible freelancers.
+          {matches && source === "reputation" ? "Semantic matching unavailable. Ranked by reputation." : matches && source === "semantic" ? "Ranked by text similarity, from −1 to 1." : "Compare your brief with freelancer profiles. Reputation is used when similarity is unavailable."}
         </p>
 
         {!matches && !isMatching && (
           <div className="mt-4">
-            <button 
+            <button
               onClick={handleMatch}
               className="w-full flex items-center justify-center gap-2 bg-surface-hover border border-border hover:border-accent-primary text-foreground font-semibold py-3 px-4 rounded-lg transition-all"
             >
@@ -69,14 +64,14 @@ export function AiMatchPanel({ gigId }: { gigId: string }) {
           <div className="mt-auto space-y-4">
             <div className="relative h-1 w-full bg-surface-hover rounded-full overflow-hidden">
                {/* Border Beam Animation defined in globals.css for AI states */}
-               <div className="absolute inset-0 w-[200%] animate-beam" 
-                    style={{ background: 'linear-gradient(90deg, transparent, #6366F1, transparent)' }} 
+               <div className="absolute inset-0 w-[200%] animate-beam"
+                    style={{ background: 'linear-gradient(90deg, transparent, #6366F1, transparent)' }}
                />
             </div>
             <p className="text-sm text-center text-accent-primary animate-pulse font-medium">
-              Analyzing gig semantics...
+              Finding freelancers…
             </p>
-            
+
             <div className="space-y-3 pt-2">
               {[1, 2, 3].map(i => (
                 <div key={i} className="flex items-center gap-3">
@@ -105,16 +100,16 @@ export function AiMatchPanel({ gigId }: { gigId: string }) {
                         <UserCircle className="h-6 w-6 text-text-secondary" />
                       </div>
                       <div>
-                        <div className="font-medium text-sm text-foreground">{freelancer.name || (freelancer.email ? freelancer.email.split('@')[0] : `Freelancer ${freelancer.id.substring(0,4)}`)}</div>
+                        <div className="font-medium text-sm text-foreground">{freelancer.name || (`Freelancer ${freelancer.id.substring(0,4)}`)}</div>
                         <div className="flex items-center gap-1 text-xs text-text-secondary mt-1">
                           <Star className="h-3 w-3 text-color-warning fill-color-warning" />
-                          <span>{freelancer.reputationScore} Score</span>
+                          <span>{freelancer.reputationScore ?? 0} Score</span>
                         </div>
                       </div>
                     </div>
                     <div className="flex flex-col items-end">
                       <div className="text-xs font-mono font-medium text-color-success">
-                        {freelancer.matchScore}% Match
+                        {freelancer.similarity === undefined ? "Reputation" : freelancer.similarity.toFixed(2) + " similarity"}
                       </div>
                       <ArrowRight className="h-4 w-4 text-text-disabled group-hover:text-accent-primary mt-2 transition-colors" />
                     </div>

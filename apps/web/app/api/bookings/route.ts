@@ -15,7 +15,7 @@ export async function GET(req: Request) {
     const [freelancer] = await db.select().from(freelancers).where(eq(freelancers.userId, dbUser.id));
     const [client] = await db.select().from(clients).where(eq(clients.userId, dbUser.id));
 
-    let fetchedBookings: any[] = [];
+    let fetchedBookings: (Omit<typeof bookings.$inferSelect,"clientId"|"freelancerId"|"createdAt"> & {otherUserEmail:string;otherUserName:string|null})[] = [];
     const isClient = !!client && !freelancer;
 
     if (isClient) {
@@ -60,7 +60,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ data: formattedBookings, isClient });
   } catch (error) {
-    console.error(error);
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
@@ -71,13 +71,13 @@ export async function PUT(req: Request) {
     const { userId: clerkId } = await auth();
     if (!clerkId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const status = action === 'confirm' ? 'confirmed' : 'cancelled';
-    const meetingLink = action === 'confirm' ? `https://meet.google.com/${Math.random().toString(36).substring(7)}` : null;
-
-    const [updated] = await db.update(bookings)
-      .set({ status, meetingLink })
-      .where(eq(bookings.id, id))
-      .returning();
+    if(!['confirm','decline'].includes(action))return NextResponse.json({error:'Invalid response'},{status:400})
+    const [worker]=await db.select({id:freelancers.id}).from(freelancers).innerJoin(users,eq(users.id,freelancers.userId))
+      .where(and(eq(users.clerkId,clerkId),eq(users.status,'active'),eq(users.role,'freelancer')))
+    if(!worker)return NextResponse.json({error:'Forbidden'},{status:403})
+    const [updated]=await db.update(bookings).set({status:action==='confirm'?'confirmed':'cancelled',meetingLink:null})
+      .where(and(eq(bookings.id,id),eq(bookings.freelancerId,worker.id),eq(bookings.status,'pending'))).returning()
+    if(!updated)return NextResponse.json({error:'Meeting unavailable'},{status:409})
 
     return NextResponse.json({ data: updated });
   } catch(error) {
@@ -108,7 +108,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ data: newBooking }, { status: 201 });
   } catch(error) {
-    console.error('Booking creation error:', error);
+    console.error('Request failed');
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

@@ -6,7 +6,7 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 
 export default function BookingsPage() {
-  const [bookings, setBookings] = useState<any[]>([]);
+  const [bookings, setBookings] = useState<{id:string;status:string;startTime:string;meetingLink:string;notes:string;type:string;clientName:string}[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isClient, setIsClient] = useState(false);
 
@@ -25,44 +25,18 @@ export default function BookingsPage() {
 
   const handleAction = async (id: string, action: 'confirm' | 'decline') => {
     // Find the booking first to get the client name for the toast
-    const booking = bookings.find(b => b.id === id);
-    if (!booking) return;
-
-    // Trigger toast outside of setState to prevent React Strict Mode double-firing
-    if (action === 'confirm') {
-      toast.success(`Meeting with ${booking.clientName} confirmed!`);
-    } else {
-      toast.error(`Meeting with ${booking.clientName} declined.`);
-    }
-
-    setBookings(prev => prev.map(b => {
-      if (b.id === id) {
-        if (action === 'confirm') {
-          return {
-            ...b,
-            status: 'confirmed',
-            meetingLink: `https://meet.google.com/${Math.random().toString(36).substring(7)}`
-          };
-        } else {
-          return {
-            ...b,
-            status: 'cancelled'
-          };
-        }
-      }
-      return b;
-    }));
-
-    await fetch('/api/bookings', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, action })
-    }).catch(console.error);
+    try{
+      const res=await fetch('/api/bookings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action})})
+      if(!res.ok)throw Error()
+      const {data}=await res.json()
+      setBookings(prev=>prev.map(b=>b.id===id?{...b,status:data.status,meetingLink:data.meetingLink}:b))
+      toast.success('Meeting updated')
+    }catch{toast.error('Meeting could not be updated. Refresh and retry.')}
   };
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      
+
       {/* Header */}
       {/* Premium Header */}
       <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-accent-primary via-[#7256D6] to-foreground p-10 shadow-2xl group border border-white/10 flex flex-col md:flex-row justify-between items-center gap-6">
@@ -71,11 +45,11 @@ export default function BookingsPage() {
           <div className="absolute -top-[50%] -right-[10%] w-[70%] h-[150%] bg-white/10 blur-[100px] rounded-full rotate-12 group-hover:rotate-45 transition-transform duration-1000"></div>
           <div className="absolute -bottom-[50%] -left-[10%] w-[50%] h-[150%] bg-black/20 blur-[120px] rounded-full"></div>
         </div>
-        
+
         <div className="absolute -right-12 -bottom-12 opacity-10 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-1000 pointer-events-none">
           <Calendar className="w-96 h-96 text-white" />
         </div>
-        
+
         <div className="relative z-10 w-full">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight flex items-center gap-4 text-white drop-shadow-md">
             <div className="p-3 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-inner">
@@ -84,7 +58,7 @@ export default function BookingsPage() {
             My Schedule
           </h1>
           <p className="text-white/80 mt-4 max-w-xl text-lg font-medium leading-relaxed">
-            Manage your upcoming meetings, availability, and video calls elegantly.
+            Manage your upcoming meetings, availability, and video calls.
           </p>
         </div>
       </div>
@@ -107,7 +81,7 @@ export default function BookingsPage() {
 
               return (
                 <div key={booking.id} className={`bg-surface border border-border rounded-[2rem] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-xl transition-all duration-300 group flex flex-col relative overflow-hidden hover:-translate-y-1 ${isPast ? 'opacity-60' : ''}`}>
-                  
+
                   {/* Decorative Background Element */}
                   <div className="absolute -right-12 -top-12 w-32 h-32 bg-gradient-to-br from-accent-primary/5 to-accent-secondary/5 rounded-full blur-2xl group-hover:bg-accent-primary/10 transition-colors pointer-events-none"></div>
 
@@ -117,7 +91,7 @@ export default function BookingsPage() {
                       <div className="h-14 w-14 rounded-full bg-gradient-to-br from-accent-primary to-accent-secondary flex items-center justify-center shrink-0 border-2 border-surface shadow-md">
                         <span className="text-white font-bold text-lg">{booking.clientName.charAt(0)}</span>
                       </div>
-                      
+
                       <div>
                         <div className="flex items-center gap-3 mb-1">
                           <h3 className="text-xl font-bold text-foreground">
@@ -133,7 +107,7 @@ export default function BookingsPage() {
                       </div>
                     </div>
                   </div>
-                  
+
                   <div className="mt-2 space-y-3 relative z-10 border-t border-border/50 pt-4">
                     <div className="flex items-center gap-3 text-text-secondary text-sm font-medium bg-background border border-border/50 rounded-xl px-4 py-3">
                       <Clock className="h-4 w-4 text-accent-primary" />
@@ -144,7 +118,7 @@ export default function BookingsPage() {
 
                     {booking.notes && (
                       <p className="text-sm text-text-secondary bg-surface-hover rounded-xl px-4 py-3 border border-border/30 flex items-start gap-3 leading-relaxed">
-                        <MessageCircle className="h-4 w-4 mt-0.5 text-text-disabled shrink-0" /> 
+                        <MessageCircle className="h-4 w-4 mt-0.5 text-text-disabled shrink-0" />
                         {booking.notes}
                       </p>
                     )}
@@ -157,7 +131,7 @@ export default function BookingsPage() {
                         <Video className="h-5 w-5 group-hover/btn:scale-110 transition-transform" /> Join Video Call
                       </a>
                     )}
-                    
+
                     {booking.status === 'pending' && !isClient && (
                       <div className="flex gap-3 w-full">
                         <button onClick={() => handleAction(booking.id, 'confirm')} className="flex-1 px-5 py-3 bg-success hover:bg-success/90 text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 flex justify-center items-center gap-2">

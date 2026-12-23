@@ -2,7 +2,7 @@
 
 import { db } from "../../lib/db";
 import { gigs, users, clients, proposals, reviews, messages, payments, disputes } from "../../lib/db/schema";
-import { eq } from "drizzle-orm";
+import { eq,and } from "drizzle-orm";
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 
@@ -13,29 +13,10 @@ export async function createGigAction(data: { title: string; description: string
       return { success: false, error: "Unauthorized" };
     }
 
-    // 1. Find or create the user in the database based on Clerk ID
-    let dbUser = await db.select().from(users).where(eq(users.clerkId, userId)).limit(1).then(res => res[0]);
-    
-    if (!dbUser) {
-      // Auto-create user for development purposes if they don't exist yet
-      [dbUser] = await db.insert(users).values({
-        email: `${userId}@example.com`, // Dummy email
-        role: "client",
-        clerkId: userId,
-      }).returning();
-    }
-
-    // 2. Find or create the client profile
-    let dbClient = await db.select().from(clients).where(eq(clients.userId, dbUser.id)).limit(1).then(res => res[0]);
-    
-    if (!dbClient) {
-      [dbClient] = await db.insert(clients).values({
-        userId: dbUser.id,
-        company: "My Company",
-        location: data.location || "Remote",
-      }).returning();
-    }
-
+    const [dbUser] = await db.select().from(users).where(eq(users.clerkId,userId));
+    if (dbUser?.role !== 'client' || dbUser.status !== 'active' || !Number.isSafeInteger(data.budget) || data.budget<500||typeof data.title!=="string"||data.title.trim().length<5||typeof data.description!=="string"||data.description.trim().length<20) return {success:false,error:'Active client and a valid brief and minimum budget of INR 500 required'};
+    const [dbClient]=await db.select().from(clients).where(eq(clients.userId,dbUser.id));
+    if(!dbClient)return {success:false,error:'Complete client onboarding first'};
     // 3. Insert the Gig using the correct Client UUID
     const [newGig] = await db.insert(gigs).values({
       clientId: dbClient.id,
@@ -51,9 +32,9 @@ export async function createGigAction(data: { title: string; description: string
     revalidatePath("/dashboard/gigs");
 
     return { success: true, data: newGig };
-  } catch (error: any) {
-    console.error("Create Gig Error:", error);
-    return { success: false, error: error.message };
+  } catch (error) {
+    console.error('Request failed');
+    return { success: false, error: 'Request failed' };
   }
 }
 
@@ -63,7 +44,7 @@ export async function deleteGigAction(gigId: string) {
     if (!userId) return { success: false, error: "Unauthorized" };
 
     const dbUser = await db.select().from(users).where(eq(users.clerkId, userId)).limit(1).then(res => res[0]);
-    if (!dbUser) return { success: false, error: "User not found" };
+    if (!dbUser||dbUser.status!=='active'||dbUser.role!=='client') return { success: false, error: "User not found" };
 
     const dbClient = await db.select().from(clients).where(eq(clients.userId, dbUser.id)).limit(1).then(res => res[0]);
     if (!dbClient) return { success: false, error: "Client profile not found" };
@@ -74,25 +55,19 @@ export async function deleteGigAction(gigId: string) {
     // Instead of importing 'and', we can use .where(eq(gigs.id, gigId)).
     // A more secure way without 'and' is to fetch the gig first.
     const existingGig = await db.select().from(gigs).where(eq(gigs.id, gigId)).limit(1).then(res => res[0]);
-    
+
     if (!existingGig || existingGig.clientId !== dbClient.id) {
        return { success: false, error: "Gig not found or unauthorized" };
     }
 
-    // Perform manual cascade delete of all child tables
-    await db.delete(proposals).where(eq(proposals.gigId, gigId));
-    await db.delete(reviews).where(eq(reviews.gigId, gigId));
-    await db.delete(messages).where(eq(messages.gigId, gigId));
-    await db.delete(payments).where(eq(payments.gigId, gigId));
-    await db.delete(disputes).where(eq(disputes.gigId, gigId));
-
-    // Finally delete the parent gig
-    await db.delete(gigs).where(eq(gigs.id, gigId));
-
+    if(existingGig.status!=='open')return {success:false,error:'Only open gigs can be deleted'}
+    // Foreign keys preserve any existing proposal, payment or discussion.
+    const deleted=await db.delete(gigs).where(and(eq(gigs.id,gigId),eq(gigs.status,'open'),eq(gigs.clientId,dbClient.id))).returning()
+    if(!deleted.length)return {success:false,error:'Gig unavailable'}
     revalidatePath("/dashboard/gigs");
     return { success: true };
-  } catch (error: any) {
-    console.error("Delete Gig Error:", error);
-    return { success: false, error: error.message };
+  } catch (error) {
+    console.error('Request failed');
+    return { success: false, error: 'Request failed' };
   }
 }
