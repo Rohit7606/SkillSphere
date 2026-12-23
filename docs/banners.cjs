@@ -1,10 +1,6 @@
 const fs = require('node:fs');
 const { chromium } = require('playwright');
-const font = fs
-  .readFileSync(
-    require.resolve('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2'),
-  )
-  .toString('base64');
+const font = require('./space-grotesk.cjs').toString('base64');
 const image = (name) =>
   'data:image/png;base64,' + fs.readFileSync('docs/assets/' + name + '.png').toString('base64');
 const paper = '#EAEFFE',

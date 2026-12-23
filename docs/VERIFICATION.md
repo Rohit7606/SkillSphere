@@ -39,13 +39,15 @@ The database URL is a build placeholder. The suite replaces the database module 
 The optional [capture script](../tests/capture.cjs) uses Playwright 1.63.0 and Chromium. Install them separately for documentation work after the build. For example, from the repository root in PowerShell use an isolated tooling folder.
 
 ```powershell
-npm install --prefix build/browser --no-save playwright@1.63.0
+npm install --prefix build/browser --no-save playwright@1.63.0 fontkit@2.0.4 wawoff2@2.0.1
 $env:NODE_PATH = (Resolve-Path build/browser/node_modules).Path
 & ./build/browser/node_modules/.bin/playwright.cmd install chromium
 node tests/capture.cjs
 node docs/artwork.cjs
 node docs/banners.cjs
 ```
+
+The README uses banner B, with the mobile search view and illustrated briefcase and profile. Both banner layouts and all ten text-bearing SVGs share [the app’s Space Grotesk font](space-grotesk.cjs). Edit wording in [the generator](artwork.cjs). It shapes and outlines regular and bold labels so badges and diagrams keep their typography without a local font installation. Each outlined label retains its wording in an SVG title. The animation and static version use the same layout.
 
 The [renderer](../tests/render.cjs) uses the built CSS, local fonts and real page modules. It substitutes navigation, Clerk identity and server actions. The browser intercepts requests locally. Desktop ran at 1440 × 980 and the phone viewport at 390 × 844. The search path showed four open gigs, one result for “booking”, an empty state, a reset and an injected 503 alert. The client saw reputation fallback. The worker saw saved messages with live updates offline. Manual refresh and a simulated checkout response triggered the expected browser actions. The browser callback check stubs the checkout script and JSON endpoints. It never opens a real checkout.
 

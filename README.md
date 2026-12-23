@@ -1,4 +1,4 @@
-[![SkillSphere — Find a freelancer. Follow the work.](docs/assets/banner-a.png)](docs/assets/banner-a.png)
+[![SkillSphere — Find a freelancer. Follow the work.](docs/assets/banner-b.png)](docs/assets/banner-b.png)
 
 # SkillSphere
 
