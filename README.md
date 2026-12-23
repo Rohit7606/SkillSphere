@@ -2,7 +2,7 @@
 
 # SkillSphere
 
-A freelance marketplace for clients who need to compare bids and freelancers who want to find projects by location, budget and brief. A client can see why a profile appeared in a shortlist, choose a proposal and review the work milestone by milestone.
+SkillSphere is a freelance marketplace where clients post projects and compare bids by price, delivery time and approach. Freelancers can find work by location and budget, submit a proposal and share progress with the client in a project chat.
 
 [![Next.js](docs/assets/next.svg)](apps/web/package.json)
 [![TypeScript](docs/assets/ts.svg)](apps/web/tsconfig.json)
@@ -11,19 +11,15 @@ A freelance marketplace for clients who need to compare bids and freelancers who
 [![Socket.IO](docs/assets/socket.svg)](server/index.ts)
 [![Matching](docs/assets/match.svg)](apps/web/lib/ranking.ts)
 
-[Explore the product](#product-tour) · [Ranking](#how-ranking-works) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification) · [Development sign-in](https://skill-sphere-web-chi.vercel.app)
-
-**Demo status.** The public link reached a Clerk development sign-in screen on 23 December 2026. The screens below come from the local revision. The local changes have not been deployed. This revision limits checkout to test mode. SkillSphere does not hold or transfer money.
+[Explore the product](#product-tour) · [Ranking](#how-ranking-works) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification) · [Original gallery](#original-gallery)
 
 ## Product tour
 
-A freelancer searching for a short engagement can start with open briefs, narrow the budget and check whether remote work is an option. A client sees the bid, delivery estimate and proposed approach before choosing a freelancer.
+**Find a project.** A freelancer looking for calendar work searches for “booking” and narrows four open briefs to one. The recording also shows what happens when a search comes up empty and how to return to the full list.
 
-[![Discover Gigs with location and budget filters beside four sample briefs](docs/assets/search.png)](docs/assets/search.png)
+[![Discover Gigs search, empty state and reset](docs/assets/search.gif)](docs/assets/search.gif)
 
-**Try the search flow.** In this continuous recording, searching for “booking” narrows the list to one project. An unmatched query opens the empty state. Clearing the field brings the list back. [View the still image](docs/assets/search.png).
-
-![Recorded search, empty state and reset](docs/assets/search.gif)
+[Open the full-size search screen](docs/assets/search.png) · The recording and the two galleries below use sample accounts and projects.
 
 <details>
 <summary><strong>Client workspace · project overview, brief and bids</strong></summary>
@@ -44,11 +40,41 @@ A freelancer searching for a short engagement can start with open briefs, narrow
 
 </details>
 
-Open a screenshot to zoom in. On a phone, start with the [mobile search view](docs/assets/phone.png). These are real page and component renders using synthetic accounts and an in-memory PostgreSQL fixture. The capture harness supplies identity and navigation adapters. It omits the Clerk account widget. The form image shows data entry only. The chart marked “Sample data” illustrates the interface.
+Open any screenshot to see it at full size. On a phone, start with the [mobile search view](docs/assets/phone.png).
+
+### Original gallery
+
+These screens from the original SkillSphere README show both sides of the marketplace. Open a gallery to see the forms and project views from that version.
+
+<details>
+<summary><strong>Posting and bidding · new gig, discovery and proposal form</strong></summary>
+
+A client sets the brief, budget and location. Freelancers can filter open gigs and respond with a price, delivery estimate and cover letter.
+
+[![Client entering a mobile app brief, location and budget](docs/assets/original-brief.png)](docs/assets/original-brief.png)
+
+[![Freelancer browsing open gigs with location and budget filters](docs/assets/original-search.png)](docs/assets/original-search.png)
+
+[![Freelancer writing a proposal with a bid amount and delivery time](docs/assets/original-proposal.png)](docs/assets/original-proposal.png)
+
+</details>
+
+<details>
+<summary><strong>Managing a project · received bids, meetings and milestone progress</strong></summary>
+
+The client can revisit accepted proposals, check meeting times and review the project’s milestones alongside the original bid.
+
+[![Received proposals with bid amounts and delivery estimates](docs/assets/original-bids.png)](docs/assets/original-bids.png)
+
+[![Meeting schedule with completed and confirmed bookings](docs/assets/original-schedule.png)](docs/assets/original-schedule.png)
+
+[![Project detail with completed milestone and accepted proposal](docs/assets/original-milestones.png)](docs/assets/original-milestones.png)
+
+</details>
 
 ## From a brief to a review
 
-A project often starts with a broad request and a fixed budget. Comparing proposals in one place keeps the original brief, price and delivery estimate available when the client reviews the work.
+For a research dashboard with a ₹24,000 budget, a freelancer offers a clickable prototype and annotated components for ₹20,000 in eight days. The client can check the scope against the brief before accepting. The agreed price then follows the project into test checkout.
 
 | Stage | Client | Freelancer |
 | --- | --- | --- |
@@ -83,7 +109,7 @@ The npm workspace contains a Next.js 16 application, an Express and Socket.IO pr
 
 **Message delivery.** Only the gig owner and accepted freelancer can exchange messages through the project API. The application saves a message first. The socket service then signals private user rooms to refresh. Clients reload the conversation through the authorized endpoint. That adds a read, but keeps chat content out of the notification channel. If the service is down, the page offers manual refresh.
 
-**Test checkout.** The server uses the accepted bid in rupees to calculate paise, records the order and snapshots the current milestone IDs. It checks signed evidence and retrieves the payment from Razorpay before recording a test capture. Repeated confirmations converge on the same order. A milestone amount is a planning field. There is no per-milestone settlement.
+**Test checkout.** Razorpay runs in test mode. SkillSphere does not hold or transfer money. The server uses the accepted bid in rupees to calculate paise, records the order and snapshots the current milestone IDs. It checks signed evidence and retrieves the payment from Razorpay before recording a test capture. Repeated confirmations converge on the same order. A milestone amount is a planning field. There is no per-milestone settlement.
 
 [![Independent work approval and test capture workflows](docs/assets/checkout.svg)](docs/assets/checkout.svg)
 
@@ -107,6 +133,8 @@ Deploy the web app and long-running socket process separately. The web origin, p
 
 ## Verification
 
+All three workspaces built and 12 automated tests passed locally on 23 December 2026. The [verification record](docs/VERIFICATION.md) covers the test environment, browser captures and [hosted sign-in](https://skill-sphere-web-chi.vercel.app).
+
 | Local check | Scope |
 | --- | --- |
 | `npm run lint` | Web ESLint rules |
@@ -114,9 +142,9 @@ Deploy the web app and long-running socket process separately. The web origin, p
 | `npm test` | Ranking, role checks, proposal selection, messages, checkout, milestones and local sockets |
 | `npm run build` | Next.js production build and both TypeScript packages |
 
-[Verification record](docs/VERIFICATION.md) · [CI configuration](.github/workflows/verify.yml) · [Architecture and data model](docs/ARCHITECTURE.md) · [Checkout boundaries](docs/PAYMENTS.md)
+[CI configuration](.github/workflows/verify.yml) · [Architecture and data model](docs/ARCHITECTURE.md) · [Checkout boundaries](docs/PAYMENTS.md)
 
-### Limits
+### Integration scope
 
 - Provider availability, private deployed pages and hosted CI for this revision remain unverified.
 - Search uses text and location filters. It does not calculate geographic distance.
@@ -132,4 +160,4 @@ The connection to [SDG 8 · Decent Work and Economic Growth](https://sdgs.un.org
 
 ## Contributors and reuse
 
-The original Git history credits Rohit A with the initial project, build fixes and freelancer profile changes. The later engineering and documentation pass used coding assistance. The repository history alone does not establish an employer endorsement or ownership of every asset. No project license was present at review. Confirm permission before redistribution.
+Rohit A contributed the initial project, build fixes and freelancer profile changes. The later engineering and documentation updates used coding assistance. Please confirm reuse permissions before redistributing the project or its artwork.

@@ -53,4 +53,10 @@ The [renderer](../tests/render.cjs) uses the built CSS, local fonts and real pag
 
 Review files under `build/shots` before copying the eight named PNGs into `docs/assets`. Keep original aspect ratios. Generate smaller WebP previews from the same frames. For the GIF, trim the continuous recording under `build/video` to the search sequence using the printed offsets as a guide. Check the first and last frames. Export at 900 pixels wide and nine frames per second. The checked-in animation has 47 frames. Timings vary by machine. Regenerate the two banners after updating the source PNGs. [SVG artwork](artwork.cjs) and [banner layouts](banners.cjs) are editable.
 
-An anonymous visit to the [public URL](https://skill-sphere-web-chi.vercel.app) followed HTTP 307 redirects to a 200 sign-in page in Clerk development mode. No signed-in hosted screen, live inference, hosted socket service, upload, external payment, full PostgreSQL migration or production operation was verified.
+## Original gallery
+
+The six images with the `original-` prefix are unchanged PNGs from the [earlier README](https://github.com/Rohit7606/SkillSphere/blob/f50bb59f9d54d3b231b2434811c97c2d7f1ced9a/README.md). They illustrate the previous interface. The separate capture script generates the current product tour only. The sample bid in the walkthrough comes from the [fixture](../tests/fixture.cjs).
+
+## Hosted sign-in
+
+On 23 December 2026, an anonymous visit to the [public URL](https://skill-sphere-web-chi.vercel.app) followed HTTP 307 redirects to a 200 sign-in page in Clerk development mode. No signed-in hosted screen, live inference, hosted socket service, upload, external payment, full PostgreSQL migration or production operation was verified.
