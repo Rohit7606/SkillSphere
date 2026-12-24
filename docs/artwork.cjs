@@ -57,24 +57,31 @@ async function generate() {
     ['socket', 'Socket.IO', 'chat'],
     ['match', 'Matching', 'match'],
   ]) {
-    const width = 60 + Math.ceil((bold.layout(label).advanceWidth * 18) / font.unitsPerEm);
+    const size = 13.5;
+    const width = 36 + Math.ceil((bold.layout(label).advanceWidth * size) / font.unitsPerEm);
     save(
       name,
       svg(
         label,
         width,
-        44,
-        rect(1, 1, width - 2, 42, '#F4F6FF', 13, line) + icon(i, 12, 10) + text(45, 28, label, 18),
+        30,
+        rect(1, 1, width - 2, 28, '#F4F6FF', 7, line) +
+          icon(i, 7, 7, 16 / 24) +
+          text(29, 19.5, label, size),
       ),
     );
   }
   save(
     'work',
     svg(
-      'Work and opportunity',
-      88,
-      88,
-      rect(0, 0, 88, 88, ink, 23) + icon('trend', 13, 12, 2.45, '#fff'),
+      'Decent work and economic growth — briefcase with rising bars',
+      72,
+      72,
+      rect(0, 0, 72, 72, '#A21942', 12) +
+        '<g fill="none" stroke="white" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">' +
+        '<path d="M26 21v-5q0-3 3-3h14q3 0 3 3v5"/><rect x="11" y="21" width="50" height="37" rx="5"/>' +
+        '<path d="M20 41l10-7 8 3 13-10m-7 0h7v7"/></g>' +
+        '<path fill="white" d="M18 46h6v6h-6zM28 41h6v11h-6zM38 43h6v9h-6zM48 38h6v14h-6z"/>',
     ),
   );
   const arrow =

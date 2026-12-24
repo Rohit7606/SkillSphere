@@ -39,11 +39,12 @@ The database URL is a build placeholder. The suite replaces the database module 
 The optional [capture script](../tests/capture.cjs) uses Playwright 1.63.0 and Chromium. Install them separately for documentation work after the build. For example, from the repository root in PowerShell use an isolated tooling folder.
 
 ```powershell
-npm install --prefix build/browser --no-save playwright@1.63.0 fontkit@2.0.4 wawoff2@2.0.1
+npm install --prefix build/browser --no-save playwright@1.63.0 fontkit@2.0.4 wawoff2@2.0.1 sharp@0.34.5
 $env:NODE_PATH = (Resolve-Path build/browser/node_modules).Path
 & ./build/browser/node_modules/.bin/playwright.cmd install chromium
 node tests/capture.cjs
 node docs/artwork.cjs
+node docs/gallery.cjs
 node docs/banners.cjs
 ```
 
@@ -51,11 +52,11 @@ The README uses banner B, with the mobile search view and illustrated briefcase 
 
 The [renderer](../tests/render.cjs) uses the built CSS, local fonts and real page modules. It substitutes navigation, Clerk identity and server actions. The browser intercepts requests locally. Desktop ran at 1440 × 980 and the phone viewport at 390 × 844. The search path showed four open gigs, one result for “booking”, an empty state, a reset and an injected 503 alert. The client saw reputation fallback. The worker saw saved messages with live updates offline. Manual refresh and a simulated checkout response triggered the expected browser actions. The browser callback check stubs the checkout script and JSON endpoints. It never opens a real checkout.
 
-Review files under `build/shots` before copying the eight named PNGs into `docs/assets`. Keep original aspect ratios. Generate smaller WebP previews from the same frames. For the GIF, trim the continuous recording under `build/video` to the search sequence using the printed offsets as a guide. Check the first and last frames. Export at 900 pixels wide and nine frames per second. The checked-in animation has 47 frames. Timings vary by machine. Regenerate the two banners after updating the source PNGs. [SVG artwork](artwork.cjs) and [banner layouts](banners.cjs) are editable.
+Review files under `build/shots` before copying the eight named PNGs into `docs/assets`. Keep original aspect ratios. Run [the framing script](gallery.cjs) after updating the PNGs. It surrounds each selected capture with a gradient and a frame, then verifies that the application pixels in the lossless WebP match the original PNG. The full-size links open the untouched captures. For the GIF, trim the continuous recording under `build/video` to the search sequence using the printed offsets as a guide. Check the first and last frames. Export at 900 pixels wide and nine frames per second. The checked-in animation has 47 frames. Timings vary by machine. Regenerate the two banners after updating the source PNGs. [SVG artwork](artwork.cjs) and [banner layouts](banners.cjs) are editable.
 
-## Original gallery
+## Screenshot sources
 
-The six images with the `original-` prefix are unchanged PNGs from the [earlier README](https://github.com/Rohit7606/SkillSphere/blob/f50bb59f9d54d3b231b2434811c97c2d7f1ced9a/README.md). They illustrate the previous interface. The separate capture script generates the current product tour only. The sample bid in the walkthrough comes from the [fixture](../tests/fixture.cjs).
+The six images with the `original-` prefix are unchanged PNGs from the [earlier README](https://github.com/Rohit7606/SkillSphere/blob/f50bb59f9d54d3b231b2434811c97c2d7f1ced9a/README.md). These Shots presentations show the previous interface. Their captions identify the earlier views within each workflow. The recording and the other captures use local components with sample data. The checkout diagram documents the test flow. The earlier payment confirmation does not establish a verified capture. The sample bid in the walkthrough comes from the [fixture](../tests/fixture.cjs).
 
 ## Hosted sign-in
 
