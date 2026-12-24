@@ -205,7 +205,3 @@ All three workspaces built and 12 automated tests passed locally on 23 December 
 | [![Briefcase with rising bars representing decent work and economic growth](docs/assets/work.svg)](https://sdgs.un.org/goals/goal8) | **[SDG 8 — Decent Work and Economic Growth](https://sdgs.un.org/goals/goal8)**<br>Freelancers can compare budgets before bidding, propose their own price and agree on deliverables with clients through written milestones. |
 
 Employment and income outcomes have not been independently measured.
-
-## Contributors and reuse
-
-Rohit A contributed the initial project, build fixes and freelancer profile changes. The later engineering and documentation updates used coding assistance. Please confirm reuse permissions before redistributing the project or its artwork.
