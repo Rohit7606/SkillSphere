@@ -11,64 +11,110 @@ SkillSphere is a freelance marketplace where clients post projects and compare b
 [![Socket.IO](docs/assets/socket.svg)](server/index.ts)
 [![Matching](docs/assets/match.svg)](apps/web/lib/ranking.ts)
 
-[Explore the product](#product-tour) · [Ranking](#how-ranking-works) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification) · [Original gallery](#original-gallery)
+[Explore the product](#product-tour) · [Ranking](#how-ranking-works) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification)
 
 ## Product tour
 
-**Find a project.** A freelancer looking for calendar work searches for “booking” and narrows four open briefs to one. The recording also shows what happens when a search comes up empty and how to return to the full list.
+Select any image to see it at full size. The desktop search, posting, bidding, calendar and completed project views come from the original Shots gallery. The current screens and recording use sample projects.
 
-[![Discover Gigs search, empty state and reset](docs/assets/search.gif)](docs/assets/search.gif)
+### Freelancer — Find a gig
 
-[Open the full-size search screen](docs/assets/search.png) · The recording and the two galleries below use sample accounts and projects.
+A freelancer looking for remote work can set a budget range, compare three open briefs and choose which projects to bid on.
+
+[![Discover Gigs with a remote location filter, budget range and three open briefs](docs/assets/original-search.png)](docs/assets/original-search.png)
 
 <details>
-<summary><strong>Client workspace · project overview, brief and bids</strong></summary>
+<summary><strong>Search walkthrough and mobile filters</strong></summary>
 
-[![Client dashboard with a labelled sample chart](docs/assets/home.webp)](docs/assets/home.png)
-[![Client filling out a new gig form](docs/assets/create.webp)](docs/assets/create.png)
-[![Incoming proposals showing scope, price and delivery time](docs/assets/proposals.webp)](docs/assets/proposals.png)
+### Freelancer — Narrow the results
+
+Watch a search for “booking” narrow four sample projects to one. A second search shows the empty state before the freelancer resets the list.
+
+[![Search recording showing one booking project, no matches and the restored list](docs/assets/search.gif)](docs/assets/search.gif)
+
+[Open the full-resolution still](docs/assets/search.png)
+
+### Freelancer — Filter on a phone
+
+On a narrow screen, the location and budget fields sit above the results so freelancers can adjust the search without opening another page.
+
+<a href="docs/assets/phone.png"><img src="docs/assets/phone.webp" width="248" alt="Mobile discovery screen with location, minimum and maximum budgets, and a keyword field"></a>
 
 </details>
 
 <details>
-<summary><strong>From shortlist to delivery · four more screens</strong></summary>
+<summary><strong>Client workspace and gig publishing</strong></summary>
 
-[![Gig details with reputation fallback clearly labelled](docs/assets/ranking.webp)](docs/assets/ranking.png)
-[![Freelancer profile with skills and empty portfolio](docs/assets/profile.webp)](docs/assets/profile.png)
-[![Accepted freelancer’s progress tracker beside saved messages](docs/assets/work.webp)](docs/assets/work.png)
-[![Mobile discovery filters](docs/assets/phone.webp)](docs/assets/phone.png)
+### Client — Check project activity
 
-</details>
+The dashboard shows active gigs, freelancers hired and recent activity. The chart uses sample data to illustrate the monthly view.
 
-Open any screenshot to see it at full size. On a phone, start with the [mobile search view](docs/assets/phone.png).
+[![Client dashboard showing one active gig, a proposal acceptance and a chart marked as sample data](docs/assets/home.webp)](docs/assets/home.png)
 
-### Original gallery
+### Client — Publish a gig
 
-These screens from the original SkillSphere README show both sides of the marketplace. Open a gallery to see the forms and project views from that version.
+A Chennai client needs a Flutter developer for Android and iOS. The brief sets out the requirements and a ₹45,000 budget.
 
-<details>
-<summary><strong>Posting and bidding · new gig, discovery and proposal form</strong></summary>
-
-A client sets the brief, budget and location. Freelancers can filter open gigs and respond with a price, delivery estimate and cover letter.
-
-[![Client entering a mobile app brief, location and budget](docs/assets/original-brief.png)](docs/assets/original-brief.png)
-
-[![Freelancer browsing open gigs with location and budget filters](docs/assets/original-search.png)](docs/assets/original-search.png)
-
-[![Freelancer writing a proposal with a bid amount and delivery time](docs/assets/original-proposal.png)](docs/assets/original-proposal.png)
+[![Post a New Gig form with the app requirements, ₹45,000 budget and Chennai location](docs/assets/original-brief.png)](docs/assets/original-brief.png)
 
 </details>
 
 <details>
-<summary><strong>Managing a project · received bids, meetings and milestone progress</strong></summary>
+<summary><strong>Submitting a proposal and comparing bids</strong></summary>
 
-The client can revisit accepted proposals, check meeting times and review the project’s milestones alongside the original bid.
+### Freelancer — Submit a proposal
 
-[![Received proposals with bid amounts and delivery estimates](docs/assets/original-bids.png)](docs/assets/original-bids.png)
+The designer quotes a price and a seven-day turnaround, then uses the cover letter to ask which users the client wants to reach.
 
-[![Meeting schedule with completed and confirmed bookings](docs/assets/original-schedule.png)](docs/assets/original-schedule.png)
+[![Proposal form for a UI/UX project with a ₹45,000 bid, seven-day estimate and cover letter](docs/assets/original-proposal.png)](docs/assets/original-proposal.png)
 
-[![Project detail with completed milestone and accepted proposal](docs/assets/original-milestones.png)](docs/assets/original-milestones.png)
+### Client — Review incoming bids
+
+Clients can filter their inbox by status and revisit accepted proposals to check what each freelancer quoted and when they promised delivery.
+
+[![Received Proposals inbox with accepted bids of ₹12,000 and ₹6,000 and their delivery times](docs/assets/original-bids.png)](docs/assets/original-bids.png)
+
+</details>
+
+<details>
+<summary><strong>Freelancer profiles, semantic matching and reputation fallback</strong></summary>
+
+### Client — Read a freelancer profile
+
+Asha lists Figma, prototyping and design systems. A client can see her hourly rate and location even before she adds portfolio samples or receives reviews.
+
+[![Asha Rao’s sample profile showing skills, hourly rate, location and empty portfolio and review sections](docs/assets/profile.webp)](docs/assets/profile.png)
+
+### Client — Check how recommendations were ranked
+
+When semantic matching is unavailable, the shortlist switches to reputation. The panel explains the change beside a pending proposal and omits similarity percentages.
+
+[![Research dashboard brief with a pending bid and three recommendations explicitly ranked by reputation](docs/assets/ranking.webp)](docs/assets/ranking.png)
+
+[How the two ranking methods work](#how-ranking-works)
+
+</details>
+
+<details>
+<summary><strong>Meetings, project chat and milestone delivery</strong></summary>
+
+### Client — Check meeting times
+
+The calendar separates past meetings from confirmed bookings. Clients can check the agreed date and time here. Video calls require a separate service.
+
+[![Meeting schedule with one completed booking and one confirmed booking, including dates and times](docs/assets/original-schedule.png)](docs/assets/original-schedule.png)
+
+### Freelancer — Clarify a deliverable
+
+The client asks for a research session filter. The freelancer confirms the change in project chat beside the prototype and handoff milestones.
+
+[![Saved conversation about filtering notes alongside two milestones with submission controls and an offline refresh option](docs/assets/work.webp)](docs/assets/work.png)
+
+### Client — Review completed milestones
+
+The Android project reaches 100% after the client approves the milestone. The progress bar tracks completed work. Test checkout has its own status.
+
+[![Completed Android project with a full progress bar, a checked milestone and the accepted bid](docs/assets/original-milestones.png)](docs/assets/original-milestones.png)
 
 </details>
 
@@ -152,11 +198,13 @@ All three workspaces built and 12 automated tests passed locally on 23 December 
 - Booking confirmation records a decision. It does not provision a video call.
 - Legacy payment rows and sample charts cannot establish earnings or platform revenue.
 
-## Work and opportunity
+## Sustainability & Social Impact
 
-<img src="docs/assets/work.svg" width="52" alt="Original illustration of an upward path">
+| Goal | How SkillSphere supports it |
+| --- | --- |
+| [![Briefcase with rising bars representing decent work and economic growth](docs/assets/work.svg)](https://sdgs.un.org/goals/goal8) | **[SDG 8 — Decent Work and Economic Growth](https://sdgs.un.org/goals/goal8)**<br>Freelancers can compare budgets before bidding, propose their own price and agree on deliverables with clients through written milestones. |
 
-The connection to [SDG 8 · Decent Work and Economic Growth](https://sdgs.un.org/goals/goal8) is a design goal. Visible budgets, local discovery and written milestones help people discuss the scope and terms of freelance work. The project has no measured employment or income outcomes.
+Employment and income outcomes have not been independently measured.
 
 ## Contributors and reuse
 
