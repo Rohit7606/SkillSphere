@@ -58,7 +58,7 @@ async function generate() {
     ['match', 'Matching', 'match'],
   ]) {
     const size = 13.5;
-    const width = 40 + Math.ceil((bold.layout(label).advanceWidth * size) / font.unitsPerEm);
+    const width = 36 + Math.ceil((bold.layout(label).advanceWidth * size) / font.unitsPerEm);
     save(
       name,
       svg(
@@ -66,8 +66,8 @@ async function generate() {
         width,
         30,
         rect(1, 1, width - 2, 28, '#F4F6FF', 7, line) +
-          icon(i, 9, 7, 16 / 24) +
-          text(31, 19.5, label, size),
+          icon(i, 7, 7, 16 / 24) +
+          text(29, 19.5, label, size),
       ),
     );
   }
