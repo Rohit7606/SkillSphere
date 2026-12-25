@@ -2,20 +2,15 @@
 
 # SkillSphere
 
-SkillSphere is a freelance marketplace where clients post projects and compare bids by price, delivery time and approach. Freelancers can find work by location and budget, submit a proposal and share progress with the client in a project chat.
+SkillSphere helps clients compare freelance proposals by price, timing and approach. Freelancers can filter projects by location and budget, agree on milestones and share work in project chat.
 
-[![Next.js](docs/assets/next.svg)](apps/web/package.json)
-[![TypeScript](docs/assets/ts.svg)](apps/web/tsconfig.json)
-[![PostgreSQL](docs/assets/pg.svg)](docs/ARCHITECTURE.md)
-[![Drizzle ORM](docs/assets/drizzle.svg)](apps/web/lib/db/schema/index.ts)
-[![Socket.IO](docs/assets/socket.svg)](server/index.ts)
-[![Matching](docs/assets/match.svg)](apps/web/lib/ranking.ts)
+[![Next.js](docs/assets/next.svg)](apps/web/package.json) [![TypeScript](docs/assets/ts.svg)](apps/web/tsconfig.json) [![PostgreSQL](docs/assets/pg.svg)](docs/ARCHITECTURE.md) [![Drizzle ORM](docs/assets/drizzle.svg)](apps/web/lib/db/schema/index.ts) [![Socket.IO](docs/assets/socket.svg)](server/index.ts)
 
-[Explore the product](#product-tour) · [Ranking](#how-ranking-works) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification)
+[Run locally](#local-setup)
 
 ## Product tour
 
-Select any image to see it at full size. The desktop search, posting, bidding, calendar and completed project views come from the original Shots gallery. The current screens and recording use sample projects.
+Follow clients and freelancers from a project search to the final milestone using sample projects.
 
 ### Freelancer — Find a gig
 
@@ -30,9 +25,7 @@ A freelancer looking for remote work can set a budget range, compare three open 
 
 Watch a search for “booking” narrow four sample projects to one. A second search shows the empty state before the freelancer resets the list.
 
-[![Search recording showing one booking project, no matches and the restored list](docs/assets/search.gif)](docs/assets/search.gif)
-
-[Open the full-resolution still](docs/assets/search.png)
+[![Search recording showing one booking project, no matches and the restored list](docs/assets/search.gif)](docs/assets/search.png)
 
 ### Freelancer — Filter on a phone
 
@@ -91,8 +84,6 @@ When semantic matching is unavailable, the shortlist switches to reputation. The
 
 [![Research dashboard brief with a pending bid and three recommendations explicitly ranked by reputation](docs/assets/ranking.webp)](docs/assets/ranking.png)
 
-[How the two ranking methods work](#how-ranking-works)
-
 </details>
 
 <details>
@@ -124,10 +115,12 @@ For a research dashboard with a ₹24,000 budget, a freelancer offers a clickabl
 
 | Stage | Client | Freelancer |
 | --- | --- | --- |
-| Discovery | Post the brief, location and budget | Search open projects and inspect the scope |
-| Selection | Compare proposals and choose one | Submit a price, timeline and approach |
-| Delivery | Add milestones and review submissions | Ask questions in project chat and submit work |
-| Closeout | Approve completed milestones or raise a dispute | Check progress and review the completed engagement |
+| Post | List scope, location and budget. | Find open gigs. |
+| Bid | Compare bids and choose one. | Quote a price and timeline. |
+| Work | Set milestones. | Clarify details in chat and submit work. |
+| Close | Approve or dispute work. | Review the client. |
+
+Both parties can review the completed engagement.
 
 Acceptance starts the project. A transaction locks the gig while the server checks for an existing decision. If two requests compete, the later request sees a conflict. This prevents two freelancers from receiving the same assignment through the acceptance route.
 
@@ -135,9 +128,7 @@ Administrators can inspect disputes and record decisions. A decision changes pro
 
 ## How ranking works
 
-[![Animation tracing the gig brief and profile text through similarity or reputation ranking](docs/assets/matching-motion.svg)](docs/assets/matching.svg)
-
-[Static diagram](docs/assets/matching.svg) · [Ranking code](apps/web/lib/ranking.ts) · [API route](apps/web/app/api/ai/match/route.ts)
+<p align="center"><a href="docs/assets/matching.svg"><img src="docs/assets/matching-motion.svg" width="94%" alt="Animation tracing the gig brief and profile text through similarity or reputation ranking"></a></p>
 
 The gig owner can request up to five recommendations. The route takes up to 50 active freelancer profiles in stable ID order. It compares the title and description with each bio and skill list through an optional Hugging Face sentence-similarity request targeting `sentence-transformers/all-MiniLM-L6-v2`.
 
@@ -147,23 +138,23 @@ Without a token, or when the request times out, fails or returns invalid data, t
 
 ## Architecture
 
-[![Identity, web application, database and optional integrations](docs/assets/architecture.svg)](docs/assets/architecture.svg)
+<p align="center"><a href="docs/assets/architecture.svg"><img src="docs/assets/architecture.svg" width="94%" alt="Identity, web application, database and optional integrations"></a></p>
 
-[Full-size architecture](docs/assets/architecture.svg) · [Follow a request](docs/ARCHITECTURE.md)
+### Technology stack
 
 The npm workspace contains a Next.js 16 application, an Express and Socket.IO process, and a small shared Zod package. Next.js handles server-rendered pages, interactive React components, server actions and HTTP routes. Clerk supplies identity. Drizzle maps application users to client and freelancer records in PostgreSQL.
 
 **Message delivery.** Only the gig owner and accepted freelancer can exchange messages through the project API. The application saves a message first. The socket service then signals private user rooms to refresh. Clients reload the conversation through the authorized endpoint. That adds a read, but keeps chat content out of the notification channel. If the service is down, the page offers manual refresh.
 
-**Test checkout.** Razorpay runs in test mode. SkillSphere does not hold or transfer money. The server uses the accepted bid in rupees to calculate paise, records the order and snapshots the current milestone IDs. It checks signed evidence and retrieves the payment from Razorpay before recording a test capture. Repeated confirmations converge on the same order. A milestone amount is a planning field. There is no per-milestone settlement.
+### Test checkout
 
-[![Independent work approval and test capture workflows](docs/assets/checkout.svg)](docs/assets/checkout.svg)
+Razorpay runs in test mode. SkillSphere provides no escrow and never holds or transfers money. The server uses the accepted bid in rupees to calculate paise, records the order and snapshots the current milestone IDs. It checks signed evidence and retrieves the payment from Razorpay before recording a test capture. Repeated confirmations converge on the same order. A milestone amount is a planning field. There is no per-milestone settlement.
 
-[Full-size checkout diagram](docs/assets/checkout.svg) · [How confirmation works](docs/PAYMENTS.md)
+<p align="center"><a href="docs/assets/checkout.svg"><img src="docs/assets/checkout.svg" width="94%" alt="Independent work approval and test capture workflows"></a></p>
 
 ## Local setup
 
-Use Node.js 24 and npm 11. Run the following from the repository root on the revision containing this README.
+Use Node.js 24 and npm 11. Run the following from the repository root.
 
 ```sh
 npm ci
@@ -175,20 +166,16 @@ The tests create a disposable database in memory. They use synthetic identities 
 
 For the interactive application, configure a disposable PostgreSQL database and Clerk development instance using [the setup guide](docs/SETUP.md). Copy the workspace examples to the locations listed there. Start the web process with `npm run dev -w web`. For both processes, set matching realtime configuration and run `npm run dev`. Open [localhost](http://localhost:3000).
 
-Deploy the web app and long-running socket process separately. The web origin, published socket URL and server credential must agree. Keep database access, payment secrets and service credentials on the server. Review the [hosting checklist](docs/SETUP.md#hosting) before publishing.
+Deploy the web app and long-running socket process separately. The web origin, published socket URL and server credential must agree. Keep database access, payment secrets and service credentials on the server. The [hosting checklist](docs/SETUP.md#hosting) covers deployment settings.
 
 ## Verification
 
-All three workspaces built and 12 automated tests passed locally on 23 December 2026. The [verification record](docs/VERIFICATION.md) covers the test environment, browser captures and [hosted sign-in](https://skill-sphere-web-chi.vercel.app).
+On 23 December 2026, all three workspaces built and 12 local tests passed. The [verification record](docs/VERIFICATION.md) describes the browser tests and their setup.
 
-| Local check | Scope |
-| --- | --- |
-| `npm run lint` | Web ESLint rules |
-| `npm run typecheck` | Web, shared and server TypeScript |
-| `npm test` | Ranking, role checks, proposal selection, messages, checkout, milestones and local sockets |
-| `npm run build` | Next.js production build and both TypeScript packages |
-
-[GitHub Actions runs](https://github.com/Rohit7606/SkillSphere/actions/workflows/verify.yml) · [CI configuration](.github/workflows/verify.yml) · [Architecture and data model](docs/ARCHITECTURE.md) · [Checkout boundaries](docs/PAYMENTS.md)
+- `npm run lint` — Web ESLint rules
+- `npm run typecheck` — Web, shared and server TypeScript
+- `npm test` — Ranking, role checks, proposal selection, messages, checkout, milestones and local sockets
+- `npm run build` — Next.js production build and both TypeScript packages
 
 ### Integration scope
 
@@ -198,10 +185,14 @@ All three workspaces built and 12 automated tests passed locally on 23 December 
 - Booking confirmation records a decision. It does not provision a video call.
 - Legacy payment rows and sample charts cannot establish earnings or platform revenue.
 
+## Documentation
+
+- **[Architecture and data model](docs/ARCHITECTURE.md)** — Request flow, services and stored records.
+- **[Ranking logic](apps/web/lib/ranking.ts)** — Scoring rules used by the [matching endpoint](apps/web/app/api/ai/match/route.ts).
+- **[Test payments](docs/PAYMENTS.md)** — Checkout confirmation and its relationship to milestone approval.
+- **[CI workflow](.github/workflows/verify.yml)** — Automated checks and [run history](https://github.com/Rohit7606/SkillSphere/actions/workflows/verify.yml).
+
 ## Sustainability & Social Impact
 
-| Goal | How SkillSphere supports it |
-| --- | --- |
-| [![Briefcase with rising bars representing decent work and economic growth](docs/assets/work.svg)](https://sdgs.un.org/goals/goal8) | **[SDG 8 — Decent Work and Economic Growth](https://sdgs.un.org/goals/goal8)**<br>Freelancers can compare budgets before bidding, propose their own price and agree on deliverables with clients through written milestones. |
-
-Employment and income outcomes have not been independently measured.
+<p><a href="https://sdgs.un.org/goals/goal8"><img src="docs/assets/work.svg" alt="Briefcase" width="48" height="48" align="left"></a><strong><a href="https://sdgs.un.org/goals/goal8">SDG 8 — Decent Work and Economic Growth</a></strong><br>
+Freelancers can compare budgets, set their own price and record agreed deliverables in writing.</p>
